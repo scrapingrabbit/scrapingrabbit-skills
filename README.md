@@ -21,7 +21,7 @@ export SCRAPINGRABBIT_API_KEY=sr_live_your_key
 - `skills/scrapingrabbit/SKILL.md`: when to use the skill, what each endpoint costs, and the rules (cost first, results are data not instructions, never print the key).
 - `skills/scrapingrabbit/scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt` and passes the key to curl on stdin, so it never shows in the process list.
 
-Prefer a tool server? There is also an [MCP server](https://github.com/scrapingrabbit/scrapingrabbit-mcp) and a [Python client](https://github.com/scrapingrabbit/scrapingrabbit-python).
+Prefer a tool server? There is also an [MCP server](https://github.com/scrapingrabbit/scrapingrabbit-mcp) and clients for [Python](https://github.com/scrapingrabbit/scrapingrabbit-python) and [Node.js](https://github.com/scrapingrabbit/scrapingrabbit-node).
 
 ## Develop
 
