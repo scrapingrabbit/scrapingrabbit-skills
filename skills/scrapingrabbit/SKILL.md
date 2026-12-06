@@ -1,6 +1,6 @@
 ---
 name: scrapingrabbit
-description: Calls the ScrapingRabbit web data API, which is metered at 1 or more credits per successful call; a new account gets 100 free credits with no card, and failed calls are free. Needs an API key in SCRAPINGRABBIT_API_KEY. Use when the user wants a YouTube video's transcript, comments, tags or channel data; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
+description: Calls the ScrapingRabbit web data API, which is metered at 1 or more credits per successful call; a new account gets 100 free credits with no card, and failed calls are free. Needs an API key in SCRAPINGRABBIT_API_KEY. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
 source: https://github.com/scrapingrabbit/scrapingrabbit-skills
 ---
 
@@ -45,7 +45,9 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/account/credits` | Credit balance |  | 0 |
 | `/amazon/autocomplete` | Amazon Autocomplete API | `query` | 1 |
 | `/amazon/bestsellers` | Amazon Best Sellers API | `category_id` | 1 |
+| `/amazon/offers` | Amazon Offers API | `asin` or `url` (send exactly one), `domain` (optional), `page` (optional) | 1 |
 | `/amazon/search` | Amazon Product Search API | `query` | 1 |
+| `/apple/product` | App Store App API | `product_id`, `country` (optional) | 1 |
 | `/apple/reviews` | App Store Reviews API | `product_id` | 1 |
 | `/apple/search` | App Store Search API | `query` | 1 |
 | `/email/verify` | Email Verification API | `email` | 1 |
@@ -81,13 +83,29 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/tiktok/username/check` | TikTok Username Availability API | `username` | 5 |
 | `/twitter/transcript` | X Video Transcript API | `url` | 5 |
 | `/walmart/autocomplete` | Walmart Autocomplete API | `query` | 1 |
+| `/walmart/product` | Walmart Product API | `url` | 1 |
+| `/walmart/reviews` | Walmart Reviews API | `url` | 1 |
 | `/walmart/search` | Walmart Product Search API | `query` | 1 |
 | `/youtube/channel` | YouTube Channel API | `channel_id` | 1 |
 | `/youtube/channel/banner` | YouTube Channel Banner API | `channel_id` | 1 |
+| `/youtube/channel/playlists` | YouTube Channel Playlists API | `channel_id` or `continuation` (send at least one) | 1 |
+| `/youtube/channel/posts` | YouTube Channel Posts API | `channel_id` or `continuation` (send at least one) | 1 |
+| `/youtube/channel/search` | YouTube Channel Search API | `channel_id` or `continuation` (send at least one), `query` (optional) | 1 |
+| `/youtube/channel/videos` | YouTube Channel Videos API | `channel_id` or `continuation` (send at least one), `tab` (optional), `sort` (optional) | 1 |
 | `/youtube/comments` | YouTube Comments API | `url`, `next_page_token` (optional) | 1 |
+| `/youtube/comments/replies` | YouTube Comment Replies API | `token` | 1 |
+| `/youtube/frames` | YouTube Video Frames API | `url` | 1 |
+| `/youtube/hashtag` | YouTube Hashtag API | `tag` or `continuation` (send at least one), `type` (optional) | 1 |
+| `/youtube/post` | YouTube Community Post API | `url` or `id` (send exactly one) | 1 |
 | `/youtube/resolve` | YouTube Channel ID API | `handle` | 1 |
+| `/youtube/search` | YouTube Search API | `query` or `continuation` (send at least one), `type` (optional), `limit` (optional), `sp` (optional), `country` (optional), `language` (optional) | 1 |
+| `/youtube/search/suggestions` | YouTube Search Suggestions API | `query`, `country` (optional), `language` (optional) | 1 |
+| `/youtube/shorts/trending` | YouTube Trending Shorts API | `limit` (optional), `continuation` (optional) | 1 |
 | `/youtube/transcript` | YouTube Transcript API | `url` | 1 |
+| `/youtube/transcript/languages` | YouTube Transcript Languages API | `url` | 1 |
 | `/youtube/video` | YouTube Tags API | `url` | 1 |
+| `/youtube/video/dislikes` | YouTube Dislikes API | `url` | 1 |
+| `/youtube/video/sponsors` | YouTube Video Sponsors API | `url` | 1 |
 
 Each endpoint's exact answer shape is in the [OpenAPI file](https://scrapingrabbit.com/openapi.json) and the
 [docs](https://scrapingrabbit.com/docs).
