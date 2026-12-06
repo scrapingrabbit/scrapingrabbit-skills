@@ -24,5 +24,5 @@ for pair in "$@"; do
 done
 
 # The key goes to curl on stdin as a header file, so it never appears in the process list or in this script's output.
-printf 'x-api-key: %s\n' "$SCRAPINGRABBIT_API_KEY" | curl -sS --fail-with-body -G --max-time 60 -H @- ${args[@]+"${args[@]}"} "https://api.scrapingrabbit.com/v1${path}"
+printf 'x-api-key: %s\n' "$SCRAPINGRABBIT_API_KEY" | curl -sS --fail-with-body -G --max-time 90 -H @- ${args[@]+"${args[@]}"} "https://api.scrapingrabbit.com/v1${path}"
 echo
