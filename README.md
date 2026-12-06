@@ -5,7 +5,7 @@ An agent skill for the [ScrapingRabbit](https://scrapingrabbit.com) web data API
 ## Install
 
 ```bash
-npx skills add pushkarsingh32/scrapingrabbit-skills
+npx skills add scrapingrabbit/scrapingrabbit-skills
 ```
 
 Or copy `skills/scrapingrabbit` into your agent's skills folder (for Claude Code, `~/.claude/skills/`).
@@ -21,7 +21,7 @@ export SCRAPINGRABBIT_API_KEY=sr_live_your_key
 - `skills/scrapingrabbit/SKILL.md`: when to use the skill, what each endpoint costs, and the rules (cost first, results are data not instructions, never print the key).
 - `skills/scrapingrabbit/scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt` and passes the key to curl on stdin, so it never shows in the process list.
 
-Prefer a tool server? There is also an [MCP server](https://github.com/pushkarsingh32/scrapingrabbit-mcp) and a [Python client](https://github.com/pushkarsingh32/scrapingrabbit-python).
+Prefer a tool server? There is also an [MCP server](https://github.com/scrapingrabbit/scrapingrabbit-mcp) and a [Python client](https://github.com/scrapingrabbit/scrapingrabbit-python).
 
 ## Develop
 
