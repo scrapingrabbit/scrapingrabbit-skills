@@ -1,6 +1,6 @@
 ---
 name: scrapingrabbit
-description: Calls the ScrapingRabbit web data API, which is metered at 1 or more credits per successful call; a new account gets 100 free credits with no card, and failed calls are free. Needs an API key in SCRAPINGRABBIT_API_KEY. Use when the user wants a YouTube video's transcript, comments, tags or channel data; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search or review data; Google autocomplete, news, trends or Maps businesses; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
+description: Calls the ScrapingRabbit web data API, which is metered at 1 or more credits per successful call; a new account gets 100 free credits with no card, and failed calls are free. Needs an API key in SCRAPINGRABBIT_API_KEY. Use when the user wants a YouTube video's transcript, comments, tags or channel data; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
 source: https://github.com/scrapingrabbit/scrapingrabbit-skills
 ---
 
