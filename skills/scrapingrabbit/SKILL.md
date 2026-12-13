@@ -46,30 +46,30 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/amazon/autocomplete` | Amazon Autocomplete API | `query` | 10 |
 | `/amazon/bestsellers` | Amazon Best Sellers API | `category_id` | 10 |
 | `/amazon/offers` | Amazon Offers API | `asin` or `url` (send exactly one), `domain` (optional), `page` (optional) | 10 |
-| `/amazon/search` | Amazon Product Search API | `query` | 50 |
+| `/amazon/search` | Amazon Product Search API | `query` | 20 |
 | `/apple/product` | App Store App API | `product_id`, `country` (optional) | 10 |
 | `/apple/reviews` | App Store Reviews API | `product_id` | 10 |
 | `/apple/search` | App Store Search API | `query` | 10 |
 | `/email/verify` | Email Verification API | `email` | 10 |
-| `/google/ads-transparency/ads` | Google Ads Transparency Ads API | `advertiser_id` or `domain` (send at least one), `region` (optional), `format` (optional), `page_token` (optional) | 50 |
-| `/google/ads-transparency/advertisers` | Google Ads Transparency Advertisers API | `query` | 50 |
+| `/google/ads-transparency/ads` | Google Ads Transparency Ads API | `advertiser_id` or `domain` (send at least one), `region` (optional), `format` (optional), `page_token` (optional) | 10 |
+| `/google/ads-transparency/advertisers` | Google Ads Transparency Advertisers API | `query` | 10 |
 | `/google/autocomplete` | Google Autocomplete API | `query` | 10 |
-| `/google/finance` | Google Finance API | `ticker`, `language` (optional) | 50 |
-| `/google/flights` | Google Flights API | `departure_id`, `arrival_id`, `outbound_date`, `return_date` (optional), `adults` (optional), `children` (optional), `infants_in_seat` (optional), `infants_on_lap` (optional), `travel_class` (optional), `stops` (optional), `currency` (optional), `country` (optional), `language` (optional) | 50 |
-| `/google/hotels` | Google Hotels API | `query`, `check_in_date`, `check_out_date`, `adults` (optional), `children_ages` (optional), `currency` (optional), `sort` (optional), `min_rating` (optional), `hotel_class` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 50 |
-| `/google/maps` | Google Maps Search API | `query` | 50 |
-| `/google/maps/photos` | Google Maps Photos API | `data_id` or `url` (send exactly one), `next_page_token` (optional), `language` (optional) | 50 |
-| `/google/maps/place` | Google Maps Place API | `query` or `data_id` or `url` (send exactly one), `country` (optional), `language` (optional) | 50 |
-| `/google/maps/reviews` | Google Maps Reviews API | `data_id` or `url` (send exactly one), `sort` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 50 |
-| `/google/news` | Google News API | `query` | 50 |
-| `/google/patents` | Google Patents Search API | `query`, `page` (optional), `num` (optional), `sort` (optional), `before` (optional), `after` (optional), `inventor` (optional), `assignee` (optional), `country` (optional), `language` (optional), `status` (optional), `type` (optional), `litigation` (optional), `clustered` (optional), `dups` (optional), `scholar` (optional) | 50 |
-| `/google/patents/details` | Google Patent Details API | `patent_id`, `language` (optional) | 50 |
-| `/google/play/app` | Google Play App API | `app_id`, `country` (optional), `language` (optional) | 50 |
-| `/google/play/reviews` | Google Play Reviews API | `app_id`, `sort` (optional), `num` (optional), `rating` (optional), `page_token` (optional), `country` (optional), `language` (optional) | 50 |
-| `/google/play/search` | Google Play Search API | `query`, `num` (optional), `price` (optional), `country` (optional), `language` (optional) | 50 |
-| `/google/scholar/author` | Google Scholar Author API | `author_id`, `results` (optional), `page` (optional), `sort` (optional), `language` (optional) | 50 |
-| `/google/trends` | Google Trends API | `query` | 50 |
-| `/google/trends/autocomplete` | Google Trends Autocomplete API | `query`, `language` (optional) | 50 |
+| `/google/finance` | Google Finance API | `ticker`, `language` (optional) | 20 |
+| `/google/flights` | Google Flights API | `departure_id`, `arrival_id`, `outbound_date`, `return_date` (optional), `adults` (optional), `children` (optional), `infants_in_seat` (optional), `infants_on_lap` (optional), `travel_class` (optional), `stops` (optional), `currency` (optional), `country` (optional), `language` (optional) | 20 |
+| `/google/hotels` | Google Hotels API | `query`, `check_in_date`, `check_out_date`, `adults` (optional), `children_ages` (optional), `currency` (optional), `sort` (optional), `min_rating` (optional), `hotel_class` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 20 |
+| `/google/maps` | Google Maps Search API | `query` | 10 |
+| `/google/maps/photos` | Google Maps Photos API | `data_id` or `url` (send exactly one), `next_page_token` (optional), `language` (optional) | 10 |
+| `/google/maps/place` | Google Maps Place API | `query` or `data_id` or `url` (send exactly one), `country` (optional), `language` (optional) | 10 |
+| `/google/maps/reviews` | Google Maps Reviews API | `data_id` or `url` (send exactly one), `sort` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 10 |
+| `/google/news` | Google News API | `query` | 10 |
+| `/google/patents` | Google Patents Search API | `query`, `page` (optional), `num` (optional), `sort` (optional), `before` (optional), `after` (optional), `inventor` (optional), `assignee` (optional), `country` (optional), `language` (optional), `status` (optional), `type` (optional), `litigation` (optional), `clustered` (optional), `dups` (optional), `scholar` (optional) | 10 |
+| `/google/patents/details` | Google Patent Details API | `patent_id`, `language` (optional) | 10 |
+| `/google/play/app` | Google Play App API | `app_id`, `country` (optional), `language` (optional) | 20 |
+| `/google/play/reviews` | Google Play Reviews API | `app_id`, `sort` (optional), `num` (optional), `rating` (optional), `page_token` (optional), `country` (optional), `language` (optional) | 10 |
+| `/google/play/search` | Google Play Search API | `query`, `num` (optional), `price` (optional), `country` (optional), `language` (optional) | 20 |
+| `/google/scholar/author` | Google Scholar Author API | `author_id`, `results` (optional), `page` (optional), `sort` (optional), `language` (optional) | 10 |
+| `/google/trends` | Google Trends API | `query` | 10 |
+| `/google/trends/autocomplete` | Google Trends Autocomplete API | `query`, `language` (optional) | 10 |
 | `/instagram/highlights` | Instagram Highlights API | `username` | 50 |
 | `/instagram/profile` | Instagram Profile API | `username` | 50 |
 | `/instagram/username/check` | Instagram Username Availability API | `username` | 50 |
