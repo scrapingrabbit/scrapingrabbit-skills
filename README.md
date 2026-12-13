@@ -10,7 +10,7 @@ npx skills add scrapingrabbit/scrapingrabbit-skills
 
 Or copy `skills/scrapingrabbit` into your agent's skills folder (for Claude Code, `~/.claude/skills/`).
 
-Then give the agent a key: sign in at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) (100 free credits, no card), copy the key from the dashboard and export it:
+Then give the agent a key: sign in at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) (1,000 free credits, no card), copy the key from the dashboard and export it:
 
 ```bash
 export SCRAPINGRABBIT_API_KEY=sr_live_your_key
