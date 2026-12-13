@@ -1,6 +1,6 @@
 ---
 name: scrapingrabbit
-description: Calls the ScrapingRabbit web data API, which is metered at 1 or more credits per successful call; a new account gets 100 free credits with no card, and failed calls are free. Needs an API key in SCRAPINGRABBIT_API_KEY. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
+description: Calls the ScrapingRabbit web data API, which is metered in credits per successful call (see https://scrapingrabbit.com/pricing); a new account gets 1,000 free credits with no card, and failed calls are free. Needs an API key in SCRAPINGRABBIT_API_KEY. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
 source: https://github.com/scrapingrabbit/scrapingrabbit-skills
 ---
 
@@ -11,7 +11,7 @@ Fetches public web data (social media, shopping, search and SEO data) as JSON fr
 guessing or asking the user to paste it in.
 
 **Pricing**: metered. Each successful call costs the credits shown in the table below, and failed calls cost nothing.
-A new account gets 100 free credits, no card needed. Tell the user the cost before running anything expensive or in a loop.
+A new account gets 1,000 free credits, no card needed. Tell the user the cost before running anything expensive or in a loop.
 
 **Scope**: `scripts/call.sh` makes outbound HTTPS `curl` GET requests to `https://api.scrapingrabbit.com/v1` only, and only
 to the paths listed in `scripts/endpoints.txt`. It writes no files and installs nothing. It reads the key from the
