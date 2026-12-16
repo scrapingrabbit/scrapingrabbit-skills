@@ -6,8 +6,13 @@ path="${1:-}"
 shift || true
 here="$(cd "$(dirname "$0")" && pwd)"
 
+# The key: the SCRAPINGRABBIT_API_KEY variable first, then the file save_key.sh writes.
+key_file="$HOME/.config/scrapingrabbit/api_key"
+if [ -z "${SCRAPINGRABBIT_API_KEY:-}" ] && [ -r "$key_file" ]; then
+  SCRAPINGRABBIT_API_KEY="$(tr -d '[:space:]' < "$key_file")"
+fi
 if [ -z "${SCRAPINGRABBIT_API_KEY:-}" ]; then
-  echo "SCRAPINGRABBIT_API_KEY is not set. Ask the user to create a free key (1,000 credits, no card) at https://scrapingrabbit.com/login and export it." >&2
+  echo "No API key yet. Follow 'Setup' in SKILL.md: scripts/request_code.sh <email>, then scripts/save_key.sh <email> <code>." >&2
   exit 2
 fi
 if ! grep -qxF -- "$path" "$here/endpoints.txt"; then
