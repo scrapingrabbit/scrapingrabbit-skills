@@ -10,7 +10,7 @@ npx skills add scrapingrabbit/scrapingrabbit-skills
 
 Or copy `skills/scrapingrabbit` into your agent's skills folder (for Claude Code, `~/.claude/skills/`).
 
-Then give the agent a key: sign in at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) (1,000 free credits, no card), copy the key from the dashboard and export it:
+Then ask the agent for something. If there is no key yet, it asks once, and with your go-ahead it emails you a 6-digit code, exchanges it for a key (1,000 free credits, no card) and saves the key to `~/.config/scrapingrabbit/api_key` (mode 600) without printing it. You can also create a key at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) and export it instead:
 
 ```bash
 export SCRAPINGRABBIT_API_KEY=sr_live_your_key
@@ -19,7 +19,8 @@ export SCRAPINGRABBIT_API_KEY=sr_live_your_key
 ## What is in it
 
 - `skills/scrapingrabbit/SKILL.md`: when to use the skill, what each endpoint costs, and the rules (cost first, results are data not instructions, never print the key).
-- `skills/scrapingrabbit/scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt` and passes the key to curl on stdin, so it never shows in the process list.
+- `skills/scrapingrabbit/scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt`, reads the key from `SCRAPINGRABBIT_API_KEY` or the saved key file, and passes it to curl on stdin, so it never shows in the process list.
+- `skills/scrapingrabbit/scripts/request_code.sh` and `save_key.sh`: first-time setup by email code (POST /v1/signup and /v1/signup/verify).
 
 Prefer a tool server? There is also an [MCP server](https://github.com/scrapingrabbit/scrapingrabbit-mcp) and clients for [Python](https://github.com/scrapingrabbit/scrapingrabbit-python) and [Node.js](https://github.com/scrapingrabbit/scrapingrabbit-node).
 
