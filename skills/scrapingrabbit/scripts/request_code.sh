@@ -10,7 +10,7 @@ if [ -z "$email" ]; then
 fi
 # JSON-escape a value we did not choose.
 json_escape() { printf '%s' "$1" | tr '\000-\037' ' ' | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'; }
-curl -sS --max-time 30 -X POST "https://api.scrapingrabbit.com/v1/signup" \
-  -H "Content-Type: application/json" -H "User-Agent: scrapingrabbit-skill/1.1" \
-  --data "$(printf '{"email":"%s"}' "$(json_escape "$email")")"
+# The body goes to curl on stdin, so the address does not show in the process list. -q ignores ~/.curlrc.
+printf '{"email":"%s"}' "$(json_escape "$email")" | curl -q -sS --proto '=https' --max-time 30 -X POST "https://api.scrapingrabbit.com/v1/signup" \
+  -H "Content-Type: application/json" -H "User-Agent: scrapingrabbit-skill/1.1" --data-binary @-
 echo

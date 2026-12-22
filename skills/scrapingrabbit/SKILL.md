@@ -1,6 +1,6 @@
 ---
 name: scrapingrabbit
-description: Calls the ScrapingRabbit web data API, which is metered in credits per successful call (see https://scrapingrabbit.com/pricing); a new account gets 1,000 free credits with no card, and failed calls are free. Needs an API key; the skill can create the account inside the conversation from the user's email and a 6-digit code. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
+description: Calls the ScrapingRabbit web data API, which is metered in credits per successful call (see https://scrapingrabbit.com/pricing); a new account gets 1,000 free credits with no card, and failed calls are free. Needs an API key; the skill can create the account inside the conversation from the user's email and a 6-digit code. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Threads, Snapchat or X profile or video data; Yelp, Shopify or Vinted data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
 source: https://github.com/scrapingrabbit/scrapingrabbit-skills
 ---
 
@@ -16,7 +16,8 @@ A new account gets 1,000 free credits, no card needed. Tell the user the cost be
 **Scope**: `scripts/call.sh` makes outbound HTTPS `curl` GET requests to `https://api.scrapingrabbit.com/v1` only, and only
 to the paths listed in `scripts/endpoints.txt`. It reads the key from the `SCRAPINGRABBIT_API_KEY` environment variable,
 or else from `~/.config/scrapingrabbit/api_key`, and passes it to curl on stdin, so it never shows up in the process list,
-the output or the chat. During first-time setup, and only with the user's go-ahead, `scripts/request_code.sh` sends the
+the output or the chat. The host is fixed in the scripts, redirects are not followed and `~/.curlrc` is ignored, so the
+key cannot be sent anywhere else. During first-time setup, and only with the user's go-ahead, `scripts/request_code.sh` sends the
 email address the user gives you to `/signup` (which emails them a code), and `scripts/save_key.sh` exchanges the code
 at `/signup/verify` and writes the key to `~/.config/scrapingrabbit/api_key` (mode 600). Nothing else is written or
 installed. Never print or echo the key.
@@ -104,6 +105,7 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/cosmos/user-collections` | Cosmos User Collections API | `handle`, `cursor` (optional) | 10 |
 | `/cosmos/user-posts` | Cosmos User Posts API | `handle`, `cursor` (optional) | 10 |
 | `/email/verify` | Email Verification API | `email` | 10 |
+| `/forexfactory/calendar` | Forex Factory Calendar API | `from` (optional), `to` (optional), `currency` (optional), `impact` (optional), `query` (optional), `timezone` (optional) | 10 |
 | `/github/contributions` | GitHub Contributions API | `username` | 10 |
 | `/github/trending` | GitHub Trending Repositories API | `language` (optional), `since` (optional) | 10 |
 | `/github/trending/developers` | GitHub Trending Developers API | `language` (optional), `since` (optional) | 10 |
@@ -132,9 +134,11 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/homedepot/product` | Home Depot Product API | `id` or `url` (send exactly one) | 10 |
 | `/homedepot/search` | Home Depot Search API | `query`, `page` (optional) | 10 |
 | `/idealista/search` | Idealista Search API | `location` or `url` (send exactly one), `operation` (optional), `page` (optional) | 10 |
-| `/instagram/highlights` | Instagram Highlights API | `username` | 50 |
-| `/instagram/profile` | Instagram Profile API | `username` | 50 |
-| `/instagram/username/check` | Instagram Username Availability API | `username` | 50 |
+| `/instagram/explore` | Instagram Explore API | `section` (optional), `cursor` (optional) | 10 |
+| `/instagram/highlights` | Instagram Highlights API | `username` | 10 |
+| `/instagram/profile` | Instagram Profile API | `username` | 10 |
+| `/instagram/username/check` | Instagram Username Availability API | `username` | 10 |
+| `/investing/economic-calendar` | Investing.com Economic Calendar API | `from` (optional), `to` (optional), `country` (optional), `importance` (optional), `limit` (optional), `cursor` (optional) | 10 |
 | `/kleinanzeigen/search` | Kleinanzeigen Search API | `query`, `page` (optional), `sort` (optional), `min_price` (optional), `max_price` (optional), `location_id` (optional) | 10 |
 | `/kwai/post` | Kwai Post API | `url` | 10 |
 | `/kwai/posts` | Kwai Posts API | `username`, `cursor` (optional) | 10 |
@@ -158,7 +162,11 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/seo/domain-age` | Domain Age API | `domain` | 10 |
 | `/seo/domain-authority` | Domain Authority API | `domain` | 10 |
 | `/seo/website-traffic` | Website Traffic API | `domain` | 10 |
-| `/snapchat/profile` | Snapchat Profile API | `username` | 50 |
+| `/shopify/store` | Shopify Store Details API | `store` | 10 |
+| `/shopify/store/report` | Shopify Store Report API | `store` | 20 |
+| `/similarweb/similar-sites` | Similar Sites API | `domain` | 10 |
+| `/similarweb/website` | SimilarWeb Website Traffic API | `domain` | 10 |
+| `/snapchat/profile` | Snapchat Profile API | `username` | 10 |
 | `/snapchat/spotlight` | Snapchat Spotlight API | `url` | 10 |
 | `/snapchat/spotlight/comments` | Snapchat Spotlight Comments API | `url` | 10 |
 | `/social-profiles/emails` | Creator Emails API | `platform`, `handle` | 10 |
@@ -175,18 +183,37 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/telegram/channel` | Telegram Channel API | `channel` | 10 |
 | `/telegram/post` | Telegram Post API | `url` | 10 |
 | `/telegram/posts` | Telegram Posts API | `channel`, `before` (optional) | 10 |
-| `/tiktok/engagement` | TikTok Engagement Rate API | `username` | 50 |
-| `/tiktok/profile` | TikTok Profile API | `username` | 50 |
-| `/tiktok/transcript` | TikTok Transcript API | `url` | 50 |
-| `/tiktok/username/check` | TikTok Username Availability API | `username` | 50 |
+| `/threads/post` | Threads Post API | `url` | 10 |
+| `/threads/posts` | Threads Posts API | `username` | 10 |
+| `/threads/profile` | Threads Profile API | `username` | 10 |
+| `/threads/search` | Threads Search API | `query` | 10 |
+| `/tiktok/ads/advertisers` | TikTok Ad Library Advertisers API | `query`, `region` (optional) | 10 |
+| `/tiktok/ads/search` | TikTok Ad Library Search API | `query` (optional), `region` (optional), `days` (optional), `cursor` (optional) | 10 |
+| `/tiktok/collections` | TikTok Collections API | `username`, `cursor` (optional) | 10 |
+| `/tiktok/comments` | TikTok Comments API | `url` or `video_id` (send exactly one), `count` (optional), `cursor` (optional) | 10 |
+| `/tiktok/comments/replies` | TikTok Comment Replies API | `video_id`, `comment_id`, `count` (optional), `cursor` (optional) | 10 |
+| `/tiktok/engagement` | TikTok Engagement Rate API | `username` | 10 |
+| `/tiktok/hashtag` | TikTok Hashtag API | `hashtag` | 10 |
+| `/tiktok/live` | TikTok LIVE API | `username` | 10 |
+| `/tiktok/playlists` | TikTok Playlists API | `username`, `cursor` (optional) | 10 |
+| `/tiktok/profile` | TikTok Profile API | `username` | 10 |
+| `/tiktok/profile/region` | TikTok Profile Region API | `username` | 10 |
+| `/tiktok/profile/videos` | TikTok Profile Videos API | `username`, `cursor` (optional) | 10 |
+| `/tiktok/search/suggestions` | TikTok Search Suggestions API | `query` | 10 |
+| `/tiktok/search/users` | TikTok User Search API | `query` | 10 |
+| `/tiktok/transcript` | TikTok Transcript API | `url` | 10 |
+| `/tiktok/username/check` | TikTok Username Availability API | `username` | 10 |
 | `/twitch/channel` | Twitch Channel API | `username` | 10 |
 | `/twitch/clip` | Twitch Clip API | `url` | 10 |
 | `/twitch/schedule` | Twitch Schedule API | `username` | 10 |
 | `/twitch/videos` | Twitch Videos API | `username`, `limit` (optional) | 10 |
 | `/twitter/profile` | X (Twitter) Profile API | `username` or `url` (send exactly one) | 10 |
-| `/twitter/transcript` | X Video Transcript API | `url` | 50 |
+| `/twitter/transcript` | X Video Transcript API | `url` | 10 |
 | `/twitter/tweet` | X (Twitter) Post API | `url` or `tweet_id` (send exactly one) | 10 |
 | `/twitter/tweets` | X (Twitter) Posts API | `username` or `url` (send exactly one), `limit` (optional) | 10 |
+| `/vinted/search` | Vinted Search API | `query` (optional), `country` (optional), `sort` (optional), `min_price` (optional), `max_price` (optional), `condition` (optional), `category_ids` (optional), `brand_ids` (optional), `size_ids` (optional), `color_ids` (optional), `page` (optional), `limit` (optional) | 10 |
+| `/vinted/seller` | Vinted Seller API | `seller`, `country` (optional) | 10 |
+| `/vinted/seller/items` | Vinted Seller Items API | `seller`, `country` (optional), `page` (optional), `limit` (optional) | 10 |
 | `/walmart/autocomplete` | Walmart Autocomplete API | `query` | 10 |
 | `/walmart/product` | Walmart Product API | `url` | 10 |
 | `/walmart/reviews` | Walmart Reviews API | `url` | 10 |
@@ -198,6 +225,9 @@ Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "dat
 | `/yahoo-finance/chart` | Yahoo Finance Chart API | `symbol`, `range` (optional), `interval` (optional) | 10 |
 | `/yahoo-finance/quote` | Yahoo Finance Quote API | `symbols` | 10 |
 | `/yahoo-finance/search` | Yahoo Finance Search API | `query` | 10 |
+| `/yelp/business` | Yelp Business API | `url` | 10 |
+| `/yelp/reviews` | Yelp Reviews API | `url`, `sort` (optional), `page` (optional), `query` (optional) | 10 |
+| `/yelp/search` | Yelp Search API | `query`, `location`, `limit` (optional) | 10 |
 | `/youtube/channel` | YouTube Channel API | `channel_id` | 10 |
 | `/youtube/channel/banner` | YouTube Channel Banner API | `channel_id` | 10 |
 | `/youtube/channel/playlists` | YouTube Channel Playlists API | `channel_id` or `continuation` (send at least one) | 10 |
