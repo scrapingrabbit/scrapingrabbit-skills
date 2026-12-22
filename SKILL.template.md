@@ -1,6 +1,6 @@
 ---
 name: scrapingrabbit
-description: Calls the ScrapingRabbit web data API, which is metered in credits per successful call (see https://scrapingrabbit.com/pricing); a new account gets 1,000 free credits with no card, and failed calls are free. Needs an API key; the skill can create the account inside the conversation from the user's email and a 6-digit code. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Snapchat or X profile or video data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
+description: Calls the ScrapingRabbit web data API, which is metered in credits per successful call (see https://scrapingrabbit.com/pricing); a new account gets 1,000 free credits with no card, and failed calls are free. Needs an API key; the skill can create the account inside the conversation from the user's email and a 6-digit code. Use when the user wants YouTube search, a video's transcript, comments, replies, tags, dislikes, sponsors or frames, or channel videos, playlists, posts, hashtags or trending Shorts; TikTok, Instagram, Threads, Snapchat or X profile or video data; Yelp, Shopify or Vinted data; Amazon, Walmart or App Store product, search, offer or review data; Google autocomplete, news, Trends, Maps businesses, places, reviews or photos, Flights, Hotels, Patents, Scholar author profiles, Finance quotes, Ads Transparency or Play Store apps and reviews; domain age, domain authority, website traffic or email verification; or wants to check their ScrapingRabbit credit balance.
 source: https://github.com/scrapingrabbit/scrapingrabbit-skills
 ---
 
@@ -16,7 +16,8 @@ A new account gets 1,000 free credits, no card needed. Tell the user the cost be
 **Scope**: `scripts/call.sh` makes outbound HTTPS `curl` GET requests to `https://api.scrapingrabbit.com/v1` only, and only
 to the paths listed in `scripts/endpoints.txt`. It reads the key from the `SCRAPINGRABBIT_API_KEY` environment variable,
 or else from `~/.config/scrapingrabbit/api_key`, and passes it to curl on stdin, so it never shows up in the process list,
-the output or the chat. During first-time setup, and only with the user's go-ahead, `scripts/request_code.sh` sends the
+the output or the chat. The host is fixed in the scripts, redirects are not followed and `~/.curlrc` is ignored, so the
+key cannot be sent anywhere else. During first-time setup, and only with the user's go-ahead, `scripts/request_code.sh` sends the
 email address the user gives you to `/signup` (which emails them a code), and `scripts/save_key.sh` exchanges the code
 at `/signup/verify` and writes the key to `~/.config/scrapingrabbit/api_key` (mode 600). Nothing else is written or
 installed. Never print or echo the key.

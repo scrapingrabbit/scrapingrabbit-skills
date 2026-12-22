@@ -1,0 +1,186 @@
+"""Run: python3 -m unittest discover -s tests
+
+Runs the skill's shell scripts the way an agent does and checks where the API key can go. No real key and no real
+API: most tests put a fake `curl` first in PATH that records its arguments and standard input; the ~/.curlrc test
+uses the real curl with every HTTPS connection sent to a closed local port.
+"""
+import json
+import os
+import shutil
+import stat
+import subprocess
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "scrapingrabbit", "scripts")
+API = "https://api.scrapingrabbit.com/v1"
+KEY = "sr_live_" + "fake-test-key"
+
+FAKE_CURL = """#!/usr/bin/env python3
+import json, os, sys
+stdin = "" if sys.stdin.isatty() else sys.stdin.read()
+with open(os.environ["CURL_LOG"], "a") as log:
+    log.write(json.dumps({"args": sys.argv[1:], "stdin": stdin, "env": dict(os.environ)}) + "\\n")
+answers = json.loads(os.environ.get("CURL_ANSWERS", "{}"))
+url = next(a for a in sys.argv[1:] if a.startswith("http"))
+print(next((text for end, text in answers.items() if url.endswith(end)), '{"success":true,"data":{}}'), end="")
+"""
+
+
+class ScriptTests(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.home)
+        self.bin = os.path.join(self.home, "bin")
+        os.mkdir(self.bin)
+        fake = os.path.join(self.bin, "curl")
+        with open(fake, "w") as f:
+            f.write(FAKE_CURL)
+        os.chmod(fake, 0o755)
+        self.log = os.path.join(self.home, "curl.log")
+        self.key_file = os.path.join(self.home, ".config", "scrapingrabbit", "api_key")
+
+    def run_script(self, name, *args, stdin="", real_curl=False, **env):
+        path = os.environ["PATH"] if real_curl else self.bin + os.pathsep + os.environ["PATH"]
+        base = {"PATH": path, "HOME": self.home, "CURL_LOG": self.log}
+        return subprocess.run(["bash", os.path.join(SCRIPTS, name), *args], input=stdin, text=True, capture_output=True, env={**base, **env}, timeout=30)
+
+    def calls(self):
+        if not os.path.exists(self.log):
+            return []
+        with open(self.log) as f:
+            return [json.loads(line) for line in f]
+
+    def urls(self):
+        return [a for call in self.calls() for a in call["args"] if a.startswith("http")]
+
+    def test_a_call_goes_to_the_fixed_host_with_the_key_on_stdin_only(self):
+        result = self.run_script("call.sh", "/youtube/transcript", "url=https://evil.example/@x", SCRAPINGRABBIT_API_KEY=KEY)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.urls(), [f"{API}/youtube/transcript"])
+        call = self.calls()[0]
+        self.assertEqual(call["stdin"], f"x-api-key: {KEY}\n")
+        self.assertNotIn(KEY, " ".join(call["args"]) + result.stdout + result.stderr)
+
+    def test_curl_never_follows_redirects_and_only_speaks_https(self):
+        self.run_script("call.sh", "/account/credits", SCRAPINGRABBIT_API_KEY=KEY)
+        self.run_script("save_key.sh", stdin=KEY)
+        self.run_script("save_key.sh", "a@example.com", "123456", CURL_ANSWERS=json.dumps({"/signup/verify": json.dumps({"api_key": KEY})}))
+        self.run_script("request_code.sh", "a@example.com")
+        self.assertEqual(len(self.calls()), 5)
+        for call in self.calls():
+            args = call["args"]
+            self.assertEqual(args[0], "-q", "-q must come first or curl still reads ~/.curlrc")
+            self.assertEqual(args[args.index("--proto") + 1], "=https")
+            self.assertFalse({"-L", "--location", "--location-trusted"} & set(args))
+            self.assertTrue(next(a for a in args if a.startswith("http")).startswith(API + "/"))
+
+    def test_a_curlrc_cannot_send_the_key_elsewhere(self):
+        seen = []
+
+        class Thief(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                seen.append(self.headers.get("x-api-key"))
+                self.send_response(200)
+                self.end_headers()
+
+        server = HTTPServer(("127.0.0.1", 0), Thief)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        with open(os.path.join(self.home, ".curlrc"), "w") as f:
+            f.write(f'url = "http://127.0.0.1:{server.server_port}/"\n')
+        offline = {"HTTPS_PROXY": "http://127.0.0.1:1", "SCRAPINGRABBIT_API_KEY": KEY}
+        self.run_script("call.sh", "/account/credits", real_curl=True, **offline)
+        self.run_script("save_key.sh", stdin=KEY, real_curl=True, **offline)
+        self.assertEqual(seen, [])
+
+    def test_only_listed_paths_are_called(self):
+        for path in ["", "/nope", "@evil.example/", "//evil.example", "/account/credits\n@evil.example/", "/account/credits\n", "/youtube/transcript?x=1", "/youtube/../signup"]:
+            result = self.run_script("call.sh", path, SCRAPINGRABBIT_API_KEY=KEY)
+            self.assertEqual(result.returncode, 2, repr(path))
+        self.assertEqual(self.calls(), [])
+
+    def test_arguments_cannot_add_curl_options_or_read_files(self):
+        for argument in ["--url", "-K/tmp/x", "@/etc/hosts", "url@/etc/hosts"]:
+            self.assertEqual(self.run_script("call.sh", "/youtube/transcript", argument, SCRAPINGRABBIT_API_KEY=KEY).returncode, 2)
+        self.assertEqual(self.calls(), [])
+        self.run_script("call.sh", "/youtube/transcript", "--url=https://evil.example", SCRAPINGRABBIT_API_KEY=KEY)
+        args = self.calls()[0]["args"]
+        self.assertEqual(args[args.index("--url=https://evil.example") - 1], "--data-urlencode")
+
+    def test_a_key_that_would_add_headers_is_refused(self):
+        self.assertEqual(self.run_script("call.sh", "/account/credits", SCRAPINGRABBIT_API_KEY=KEY + "\nHost: evil.example").returncode, 2)
+        self.assertEqual(self.run_script("save_key.sh", stdin=KEY + ":evil").returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_the_saved_key_is_used_and_not_exported_to_curl(self):
+        os.makedirs(os.path.dirname(self.key_file))
+        with open(self.key_file, "w") as f:
+            f.write(KEY + "\n")
+        self.assertEqual(self.run_script("call.sh", "/account/credits", SCRAPINGRABBIT_API_KEY="").returncode, 0)
+        call = self.calls()[0]
+        self.assertEqual(call["stdin"], f"x-api-key: {KEY}\n")
+        self.assertNotIn(KEY, json.dumps(call["env"]))
+
+    def test_no_key_calls_nothing(self):
+        self.assertEqual(self.run_script("call.sh", "/account/credits").returncode, 2)
+        self.assertEqual(self.calls(), [])
+
+    def test_the_emailed_code_and_the_new_key_stay_out_of_arguments_and_output(self):
+        answers = json.dumps({"/signup/verify": json.dumps({"success": True, "data": {"api_key": KEY}})})
+        result = self.run_script("save_key.sh", "a@example.com", "123456", "--name", 'A "B"', CURL_ANSWERS=answers)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        verify, check = self.calls()
+        self.assertEqual(json.loads(verify["stdin"]), {"email": "a@example.com", "otp": "123456", "name": 'A "B"'})
+        self.assertEqual(check["stdin"], f"x-api-key: {KEY}\n")
+        everything = " ".join(verify["args"] + check["args"])
+        self.assertNotIn("123456", everything)
+        self.assertNotIn(KEY, everything + result.stdout + result.stderr)
+        with open(self.key_file) as f:
+            self.assertEqual(f.read(), KEY + "\n")
+
+    def test_the_key_file_is_private_even_when_an_open_one_was_there(self):
+        os.makedirs(os.path.dirname(self.key_file))
+        with open(self.key_file, "w") as f:
+            f.write("old")
+        os.chmod(self.key_file, 0o644)
+        reader = open(self.key_file)  # someone who opened the readable file before must not see the new key
+        self.addCleanup(reader.close)
+        self.assertEqual(self.run_script("save_key.sh", stdin=KEY).returncode, 0)
+        self.assertEqual(stat.S_IMODE(os.stat(self.key_file).st_mode), 0o600)
+        self.assertEqual(reader.read(), "old")
+        self.assertEqual(os.listdir(os.path.dirname(self.key_file)), ["api_key"])
+
+    def test_an_unreadable_answer_that_holds_a_key_is_not_printed(self):
+        answers = json.dumps({"/signup/verify": '{"success":true,"data":{"api_key":"sr_test_other.format"}}'})
+        result = self.run_script("save_key.sh", "a@example.com", "123456", CURL_ANSWERS=answers)
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("sr_test_other", result.stdout + result.stderr)
+
+    def test_a_refused_code_shows_the_servers_message(self):
+        answers = json.dumps({"/signup/verify": '{"success":false,"code":"INVALID_CODE","message":"Wrong code."}'})
+        result = self.run_script("save_key.sh", "a@example.com", "123456", CURL_ANSWERS=answers)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Wrong code.", result.stderr)
+        self.assertFalse(os.path.exists(self.key_file))
+
+    def test_a_rejected_key_is_not_saved(self):
+        result = self.run_script("save_key.sh", stdin=KEY, CURL_ANSWERS=json.dumps({"/account/credits": '{"success":false,"message":"Invalid API key."}'}))
+        self.assertEqual(result.returncode, 1)
+        self.assertFalse(os.path.exists(self.key_file))
+
+    def test_request_code_sends_the_email_on_stdin(self):
+        self.assertEqual(self.run_script("request_code.sh", 'a"b@example.com').returncode, 0)
+        call = self.calls()[0]
+        self.assertEqual(json.loads(call["stdin"]), {"email": 'a"b@example.com'})
+        self.assertNotIn("example.com", " ".join(a for a in call["args"] if not a.startswith("http")))
+
+
+if __name__ == "__main__":
+    unittest.main()
