@@ -86,6 +86,6 @@ Each endpoint's exact answer shape is in the [OpenAPI file](https://scrapingrabb
 - **Paging**: the YouTube comments endpoint returns one page. Pass the answer's `pagination.next_page_token` back,
   unchanged, as `next_page_token` to get the next page. Each page is one call.
 - **Errors worth handling**: `RATE_LIMITED` (wait the `Retry-After` seconds), `PAYMENT_REQUIRED` (out of credits: tell the
-  user, link https://scrapingrabbit.com/pricing), `UPSTREAM_NOT_FOUND` (no such video or profile, or no captions; not charged).
+  user, link https://scrapingrabbit.com/dashboard/billing#credit-packs), `UPSTREAM_NOT_FOUND` (no such video or profile, or no captions; not charged).
 - **Rate limits** depend on the user's plan, from 10 requests a minute on the free plan.
 - Cache results you will reuse. A transcript for a published video rarely changes.
