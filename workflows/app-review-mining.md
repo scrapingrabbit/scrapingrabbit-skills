@@ -1,0 +1,105 @@
+---
+name: app-review-mining
+description: Reads several hundred App Store and Google Play reviews of an app and reports the main complaints and wishes, counted by theme, with quotes, dates and app versions. Use when the user asks what people dislike or miss in an app (their own or a competitor's), wants a list of what to fix, or looks for a gap in an app market. Needs a ScrapingRabbit API key; a normal run for one app costs 160 credits (a new account gets 1,000 free).
+license: MIT
+metadata:
+  source: https://github.com/scrapingrabbit/scrapingrabbit-skills
+---
+
+# App review mining
+
+Shows what goes wrong for an app's users and what they ask for, from the low ratings in both stores.
+
+**Use another way** for reviews of shops, places or physical products, and for the comments under a video
+(`comment-mining`).
+
+## Ask first
+
+- Which app? A store link is best; many apps have namesakes.
+- Which country? Each App Store country has its own reviews. Default: us.
+- Whose app is it: the user's (what to fix) or a competitor's (what to do better)?
+
+## Cost
+
+| Call | Calls | Credits each | Credits |
+| --- | --- | --- | --- |
+| `/apple/search` | 1 | 10 | 10 |
+| `/google/play/search` | 1 | 20 | 20 |
+| `/google/play/app` | 1 | 20 | 20 |
+| `/google/play/reviews` (1, 2 and 3 stars, 100 each) | 3 | 10 | 30 |
+| `/apple/reviews` (10 a page) | 8 | 10 | 80 |
+| **Normal run** (one app, up to 380 reviews) | | | **160** |
+
+Only Google Play: 70. Two apps: over 200, so ask.
+
+{{SETUP}}
+
+## Steps
+
+1. **Find the app** in both stores.
+
+   ```bash
+   scripts/call.sh /apple/search query="APP NAME" country="us" num="10"
+   scripts/call.sh /apple/product product_id="APP_STORE_LINK" country="us"   # instead of the search, with a link
+   scripts/call.sh /google/play/search query="APP NAME" country="us" num="10"
+   scripts/call.sh /google/play/app app_id="APP_ID_OR_LINK" country="us"     # a link needs no search
+   ```
+
+   Same app in both? Compare `data.organic_results[].title` and `data.organic_results[].developer.name` with
+   `data.apps[].title` and `data.apps[].developer`; if you are not sure, ask. Keep `data.organic_results[].id`,
+   `data.organic_results[].link` and `data.apps[].app_id`.
+
+2. **Note the overall rating**, as the frame for everything below. App Store: `data.organic_results[].rating[]`
+   (`data.rating[]` after `/apple/product`), the entry with type "all". Google Play: `data.rating`, `data.ratings_count` and `data.histogram`
+   (number of ratings per star, keys "1" to "5").
+
+3. **Read the reviews.**
+
+   ```bash
+   scripts/call.sh /google/play/reviews app_id="APP_ID" rating="1" num="100" sort="newest" country="us"
+   scripts/call.sh /apple/reviews product_id="APPLE_ID" sort="mostcritical" page="0" country="us"
+   scripts/call.sh /apple/reviews product_id="APPLE_ID" sort="mostrecent" page="0" country="us"
+   ```
+
+   Google Play: once each for `rating` 1, 2 and 3. App Store: pages 0 to 4 of mostcritical, pages 0 to 2 of mostrecent;
+   stop when `data.has_more` is false. More from Google Play: send `data.next_page_token` as `page_token`.
+
+   | Store | Text | Stars | Date | Extra |
+   | --- | --- | --- | --- | --- |
+   | Google Play | `data.reviews[].text` | `data.reviews[].rating` | `data.reviews[].date` | `data.reviews[].app_version`, `data.reviews[].likes`, `data.reviews[].developer_reply`, `data.reviews[].link` |
+   | App Store | `data.reviews[].attributes.title`, `data.reviews[].attributes.review` | `data.reviews[].attributes.rating` | `data.reviews[].attributes.date` | none |
+
+4. **Clean**: drop repeats by `data.reviews[].id` (the two App Store orders overlap) and reviews without a reason ("bad
+   app"). Count both.
+
+5. **Label.** Each review gets one main complaint and, if there is one, a wish ("add an export"). Put them into themes
+   in plain words. Wishes count from every star rating, complaints from 1 to 3 stars.
+
+6. **Count.** A theme needs at least 3 reviews. Share = reviews in the theme / 1 to 3 star reviews with a reason. Count
+   the stores separately: a theme in only one store points to that version of the app. For crashes and bugs, name the
+   Google Play versions they mention most.
+
+## Report
+
+- One line: app, country, rating and number of ratings per store, reviews read, dropped, first and last date per store.
+- Complaints: Theme | Google Play | App Store | Share | Last seen | Quote | Link.
+- Wishes: Feature asked for | Reviews | Quote | Link.
+- "First things to fix" (own app) or "Where to be better" (competitor): 3 points, each naming its theme.
+- Last line: calls made and credits used.
+
+Google Play reviews have their own link. App Store reviews do not: link the app page and give the review's title and date.
+
+{{RULES}}
+
+## When data is missing
+
+- Fewer than 30 reviews with a reason: list them, without shares.
+- The app is in one store only: say so and finish with that one.
+- You read the low ratings on purpose. Write "of the low-rated reviews read", never "of users"; the overall rating from
+  step 2 shows how common low ratings are.
+
+## Example prompts
+
+- "What do people complain about most in the Notion app?"
+- "Read the bad reviews of these two habit trackers and tell me what a better one needs. <links>"
+- "Our app dropped to 3.9 stars. What changed, according to the reviews? <link>"

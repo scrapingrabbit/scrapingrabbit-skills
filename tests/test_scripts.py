@@ -1,12 +1,16 @@
 """Run: python3 -m unittest discover -s tests
 
-Runs the skill's shell scripts the way an agent does and checks where the API key can go. No real key and no real
+ScriptTests runs the skill's shell scripts the way an agent does and checks where the API key can go. No real key and no real
 API: most tests put a fake `curl` first in PATH that records its arguments and standard input; the ~/.curlrc test
 uses the real curl with every HTTPS connection sent to a closed local port.
+
+SkillTextTests checks what every SKILL.md says against tests/spec.json (saved by generate.sh from the OpenAPI file):
+paths, parameters, answer fields and prices. It also checks that generate.sh was run after the last edit.
 """
 import json
 import os
 import re
+import shlex
 import shutil
 import stat
 import subprocess
@@ -15,7 +19,9 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "skills", "scrapingrabbit", "scripts")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SKILLS = os.path.join(ROOT, "skills")
+SCRIPTS = os.path.join(SKILLS, "scrapingrabbit", "scripts")
 API = "https://api.scrapingrabbit.com/v1"
 KEY = "sr_live_" + "fake-test-key"
 
@@ -181,6 +187,147 @@ class ScriptTests(unittest.TestCase):
         call = self.calls()[0]
         self.assertEqual(json.loads(call["stdin"]), {"email": 'a"b@example.com'})
         self.assertNotIn("example.com", " ".join(a for a in call["args"] if not a.startswith("http")))
+
+    def test_one_copied_workflow_works_alone_and_only_calls_its_own_endpoints(self):
+        alone = os.path.join(self.home, "comment-mining")
+        shutil.copytree(os.path.join(SKILLS, "comment-mining"), alone)
+        run = lambda path: subprocess.run(["bash", os.path.join(alone, "scripts", "call.sh"), path], text=True, capture_output=True, timeout=30,
+                                          env={"PATH": self.bin + os.pathsep + os.environ["PATH"], "HOME": self.home, "CURL_LOG": self.log, "SCRAPINGRABBIT_API_KEY": KEY})
+        self.assertEqual(run("/youtube/comments").returncode, 0)
+        self.assertEqual(run("/amazon/search").returncode, 2)
+        self.assertEqual(self.urls(), [f"{API}/youtube/comments"])
+
+
+def read(*parts):
+    with open(os.path.join(ROOT, *parts), encoding="utf-8") as f:
+        return f.read()
+
+
+def frontmatter(text):
+    """The top-level `key: value` lines. Values must be plain YAML: a ': ' or ' #' inside one would change its meaning."""
+    block = re.match(r"---\n(.*?)\n---\n", text, re.S).group(1)
+    return dict(line.split(": ", 1) for line in block.split("\n") if re.match(r"[a-z-]+: ", line))
+
+
+def example_calls(text):
+    """(path, {name: value}) for every `scripts/call.sh /path name="value"` in a SKILL.md."""
+    for path, rest in re.findall(r"scripts/call\.sh (/[a-z0-9/_-]+)([^\n`]*)", text):
+        yield path, dict(pair.split("=", 1) for pair in shlex.split(rest, comments=True))
+
+
+def cost_tables(text):
+    """Each table with the Credits columns, as rows of cells."""
+    for table in re.findall(r"\| Call \| Calls \| Credits each \| Credits \|\n\| .*\n((?:\|.*\n)+)", text):
+        yield [[cell.strip() for cell in line.strip("|").split("|")] for line in table.strip().split("\n")]
+
+
+class SkillTextTests(unittest.TestCase):
+    spec = json.loads(read("tests", "spec.json"))
+    workflows = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, "workflows")) if not f.startswith("_"))
+
+    def each(self):
+        return [(name, read("skills", name, "SKILL.md")) for name in self.workflows]
+
+    def test_every_skill_folder_has_a_source(self):
+        folders = sorted(f for f in os.listdir(SKILLS) if os.path.isdir(os.path.join(SKILLS, f)))
+        self.assertEqual(folders, sorted(self.workflows + ["scrapingrabbit"]))
+
+    def test_frontmatter_is_valid_and_the_name_is_the_folder(self):
+        for name in self.workflows + ["scrapingrabbit"]:
+            with self.subTest(skill=name):
+                fields = frontmatter(read("skills", name, "SKILL.md"))
+                self.assertEqual(fields["name"], name)
+                self.assertRegex(name, r"^[a-z0-9]+(-[a-z0-9]+)*$")
+                self.assertLessEqual(len(fields["description"]), 1024)
+                self.assertNotRegex(fields["description"], r": | #|^[\"'\[{>|*&!%@`]")
+
+    def test_generated_files_match_their_sources(self):
+        setup = read("SKILL.template.md").split("\n## Setup\n")[1].split("## Make a call")[0]
+        for name, text in self.each():
+            with self.subTest(skill=name):
+                source = read("workflows", name + ".md")
+                for part in ("setup", "rules"):
+                    source = source.replace("{{%s}}\n" % part.upper(), read("workflows", f"_{part}.md"))
+                self.assertEqual(text, source, "run ./generate.sh")
+                self.assertEqual(read("skills", name, "references", "setup.md"), "## Setup\n" + setup)
+                for script in ("call.sh", "request_code.sh", "save_key.sh"):
+                    self.assertEqual(read("skills", name, "scripts", script), read("skills", "scrapingrabbit", "scripts", script))
+                    self.assertTrue(os.access(os.path.join(SKILLS, name, "scripts", script), os.X_OK))
+
+    def test_every_path_exists_and_is_allowed(self):
+        self.assertEqual(read("skills", "scrapingrabbit", "scripts", "endpoints.txt").split(), sorted(self.spec))
+        for name, text in self.each():
+            with self.subTest(skill=name):
+                named = set(re.findall(r"(?:`|call\.sh )(/[a-z][a-z0-9-]*(?:/[a-z0-9-]+)+)\b(?!/)", text))
+                self.assertEqual(named, set(read("skills", name, "scripts", "endpoints.txt").split()))
+                self.assertLessEqual(named, set(self.spec))
+
+    def test_example_calls_are_valid(self):
+        for name, text in self.each():
+            with self.subTest(skill=name):
+                for path, sent in example_calls(text):
+                    known = self.spec[path]
+                    self.assertLessEqual(set(sent), set(known["params"]), path)
+                    self.assertLessEqual({p for p, rule in known["params"].items() if rule["required"]}, set(sent), path)
+                    self.assertTrue(not known["one_of"] or set(known["one_of"]) & set(sent), path)
+                    for param, value in sent.items():
+                        if re.fullmatch(r"@?[A-Z_]+( [A-Z_]*)*", value) and value != "US" and value != "DE":
+                            continue  # a placeholder such as VIDEO_LINK
+                        self.check_value(f"{path} {param}={value}", value, known["params"][param])
+                rules = [known for path in read("skills", name, "scripts", "endpoints.txt").split() for known in self.spec[path]["params"].items()]
+                # In running text: "as `cursor`" and "`limit="100"`".
+                for param in re.findall(r"\bas `([a-z_]+)`", text):
+                    self.assertIn(param, [known for known, _ in rules])
+                for param, value in re.findall(r"`([a-z_]+)=\"([^`\"]*)\"`", text):
+                    self.assertIn(param, [known for known, _ in rules])
+                    for rule in [rule for known, rule in rules if known == param and "enum" in rule]:
+                        self.assertIn(value, rule["enum"])
+
+    def check_value(self, label, value, rule):
+        if "enum" in rule:
+            self.assertIn(value, rule["enum"], label)
+        if "minimum" in rule:
+            self.assertTrue(rule["minimum"] <= int(value) <= rule["maximum"], label)
+        if "pattern" in rule:
+            self.assertRegex(value, rule["pattern"], label)
+        self.assertLessEqual(len(value), rule.get("maxLength", len(value)), label)
+
+    def test_every_answer_field_exists(self):
+        for name, text in self.each():
+            with self.subTest(skill=name):
+                paths = read("skills", name, "scripts", "endpoints.txt").split()
+                known = {field for path in paths for field in self.spec[path]["fields"]}
+                named = set(re.findall(r"`(data\.[^` ]+)`", text))
+                self.assertTrue(named)
+                self.assertEqual(named - known, set())
+
+    def test_costs_match_the_spec_and_add_up(self):
+        for name, text in self.each():
+            with self.subTest(skill=name):
+                normal = []
+                for rows in cost_tables(text):
+                    total = 0
+                    for first, calls, each, credits in rows:
+                        if first.startswith("**Normal run**"):
+                            self.assertEqual(credits, f"**{total}**")
+                            normal.append(total)
+                            break
+                        path = re.match(r"`(/[^`]+)`", first).group(1)
+                        self.assertEqual(int(each), self.spec[path]["credits"], path)
+                        self.assertEqual(int(calls) * int(each), int(credits), path)
+                        total += int(credits)
+                self.assertEqual(len(normal), 1)
+                self.assertLessEqual(normal[0], 200)
+                self.assertIn(f"costs {normal[0]} credits", frontmatter(text)["description"])
+                self.assertRegex(read("README.md"), rf"\[`{name}`\]\(skills/{name}/SKILL\.md\).*\| {normal[0]} \|")
+
+    def test_text_is_short_and_plain(self):
+        for name, text in self.each():
+            with self.subTest(skill=name):
+                self.assertLessEqual(len(text.splitlines()), 125)
+                self.assertNotRegex(text, "[\u2013\u2014]")
+                self.assertNotIn("{{SETUP}}", text)
+                self.assertIn("Above 200 credits, stop", text)
 
 
 def shell_examples(text):

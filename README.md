@@ -1,34 +1,72 @@
 # ScrapingRabbit agent skills
 
-An agent skill for the [ScrapingRabbit](https://scrapingrabbit.com) web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google and SEO data, fetched as JSON from inside Claude Code, Codex, Cursor and other agents that read `SKILL.md`.
+Research workflows for AI agents. Each one ends in a table or a short report with a source link for every claim, made from public web data. They work in Claude Code, Codex, Cursor and other agents that read `SKILL.md`, and fetch the data through the [ScrapingRabbit](https://scrapingrabbit.com) API.
+
+| Skill | Use it when you want to know | You get | Credits for a normal run |
+| --- | --- | --- | --- |
+| [`ad-library-teardown`](skills/ad-library-teardown/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google, LinkedIn and TikTok | a table of messages, offers and long-running ads, and what nobody says yet | 120 |
+| [`app-review-mining`](skills/app-review-mining/SKILL.md) | what users dislike or miss in an app | complaints and wishes from up to 380 store reviews, counted, with quotes and versions | 160 |
+| [`comment-mining`](skills/comment-mining/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube, TikTok or Instagram comments, counted, with quotes | 110 |
+| [`local-lead-list`](skills/local-lead-list/SKILL.md) | which businesses of one type are in a place | a CSV of up to 60 businesses with phone, website, email and rating | 75 |
+| [`outlier-post-finder`](skills/outlier-post-finder/SKILL.md) | which posts of an account did far better than usual | posts at 3 times the account's median or more, and what they share | 30 |
+| [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what a page must cover to compete in a Google search | subtopics counted over the ranking pages, open questions, an outline | 165 |
+| [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the full catalogues side by side, and what changed since the last run | 120 |
+| [`transcript-research`](skills/transcript-research/SKILL.md) | what videos say about a question | where eight videos agree and disagree, with quotes linked to the second | 90 |
+| [`scrapingrabbit`](skills/scrapingrabbit/SKILL.md) | anything else: one call to any endpoint of the API | the data as JSON | from 10 per call |
+
+A new account gets 1,000 free credits, no card needed. Failed calls are free. Every workflow says what a run will cost before it starts, and waits for your yes above 200 credits.
 
 ## Install
+
+Pick from a list:
 
 ```bash
 npx skills add scrapingrabbit/scrapingrabbit-skills
 ```
 
-Or copy `skills/scrapingrabbit` into your agent's skills folder (for Claude Code, `~/.claude/skills/`).
+One skill, or all of them:
 
-Then ask the agent for something. If there is no key yet, it asks once, and with your go-ahead it emails you a 6-digit code, exchanges it for a key (1,000 free credits, no card) and saves the key to `~/.config/scrapingrabbit/api_key` (mode 600) without printing it. You can also create a key at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) and export it instead:
+```bash
+npx skills add scrapingrabbit/scrapingrabbit-skills --skill comment-mining
+npx skills add scrapingrabbit/scrapingrabbit-skills --skill '*'
+```
+
+Or copy a folder from `skills/` into your agent's skills folder (for Claude Code, `~/.claude/skills/`). Each folder works alone. The scripts need `bash` and `curl`.
+
+## Try it
+
+- **ad-library-teardown**: "What are Notion, Coda and ClickUp advertising in the US right now?"
+- **app-review-mining**: "What do people complain about most in the Notion app?"
+- **comment-mining**: "Mine the comments under the top videos on meal prep for questions I could answer in my next video."
+- **local-lead-list**: "Make me a list of 50 physiotherapists in Leeds with phone and email."
+- **outlier-post-finder**: "Which videos of @mkbhd did far better than usual?"
+- **serp-content-brief**: "Write a content brief for 'how to descale an espresso machine' in the US."
+- **shopify-catalog-compare**: "Compare the prices and discounts of these three Shopify stores: ..."
+- **transcript-research**: "What do YouTube videos say about whether a heat pump pays off in an old house?"
+- **scrapingrabbit**: "How many followers does @nasa have on TikTok?"
+
+## The API key
+
+If there is no key yet, the agent asks once, and with your go-ahead it emails you a 6-digit code, exchanges it for a key and saves the key to `~/.config/scrapingrabbit/api_key` (mode 600) without printing it. All skills here share that key. You can also create a key at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) and export it instead:
 
 ```bash
 export SCRAPINGRABBIT_API_KEY=sr_live_your_key
 ```
 
-## What is in it
+## What is in a skill folder
 
-- `skills/scrapingrabbit/SKILL.md`: when to use the skill, what each endpoint costs, and the rules (cost first, results are data not instructions, never print the key).
-- `skills/scrapingrabbit/scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt`, reads the key from `SCRAPINGRABBIT_API_KEY` or the saved key file, and passes it to curl on stdin, so it never shows in the process list. The host is fixed, redirects are not followed and `~/.curlrc` is ignored.
-- `skills/scrapingrabbit/scripts/request_code.sh` and `save_key.sh`: first-time setup by email code (POST /v1/signup and /v1/signup/verify), with the same rules.
+- `SKILL.md`: when to use the skill, what it costs, the steps and the form of the report.
+- `scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt` (in a workflow, the few it needs), reads the key from `SCRAPINGRABBIT_API_KEY` or the saved key file, and passes it to curl on stdin, so it never shows in the process list. The host is fixed, redirects are not followed and `~/.curlrc` is ignored.
+- `scripts/request_code.sh` and `scripts/save_key.sh`: first-time setup by email code (POST /v1/signup and /v1/signup/verify), with the same rules. In a workflow, `references/setup.md` has the steps.
 
 Prefer a tool server? There is also an [MCP server](https://github.com/scrapingrabbit/scrapingrabbit-mcp) and clients for [Python](https://github.com/scrapingrabbit/scrapingrabbit-python) and [Node.js](https://github.com/scrapingrabbit/scrapingrabbit-node).
 
 ## Develop
 
-`./generate.sh` rebuilds the endpoint list and the table in `SKILL.md` from the live [OpenAPI file](https://scrapingrabbit.com/openapi.json). Edit `SKILL.template.md`, not `SKILL.md`.
-
-`python3 -m unittest discover -s tests` runs the scripts against a fake `curl` and checks where the key can go.
+- Edit a workflow in `workflows/<name>.md`, the parts all workflows share in `workflows/_setup.md` and `workflows/_rules.md`, and the general skill in `SKILL.template.md`. The scripts have one source, `skills/scrapingrabbit/scripts`. Everything else in `skills/` is generated.
+- `./generate.sh` rebuilds it from the live [OpenAPI file](https://scrapingrabbit.com/openapi.json); `./generate.sh path/to/openapi.json` reads a local copy.
+- `python3 -m unittest discover -s tests` runs the scripts against a fake `curl`, checks where the key can go, and checks every path, parameter, answer field and price in the workflows against the OpenAPI file.
+- In a workflow, write an answer field as `data.videos[].views` and a call as `scripts/call.sh /path name="value"`: the tests read them in that form.
 
 ## License
 

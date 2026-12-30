@@ -1,0 +1,4 @@
+/account/credits
+/tiktok/transcript
+/youtube/search
+/youtube/transcript
