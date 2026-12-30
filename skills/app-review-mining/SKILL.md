@@ -10,13 +10,11 @@ metadata:
 
 Shows what goes wrong for an app's users and what they ask for, from the low ratings in both stores.
 
-**Use another way** for reviews of shops, places or physical products, and for the comments under a video
-(`comment-mining`).
+**Use another way** for reviews of shops, places or products, and for comments under a video (`comment-insights`).
 
 ## Ask first
 
-- Which app? A store link is best; many apps have namesakes.
-- Which country? Each App Store country has its own reviews. Default: us.
+- Which app (a store link is best), and which country? Each App Store country has its own reviews. Default: us.
 - Whose app is it: the user's (what to fix) or a competitor's (what to do better)?
 
 ## Cost
@@ -30,7 +28,7 @@ Shows what goes wrong for an app's users and what they ask for, from the low rat
 | `/apple/reviews` (10 a page) | 8 | 10 | 80 |
 | **Normal run** (one app, up to 380 reviews) | | | **160** |
 
-Only Google Play: 70. Two apps: over 200, so ask.
+Only Google Play: 70. Two apps: 320, so ask.
 
 ## Setup
 
@@ -76,8 +74,7 @@ Before the first paid call:
    | Google Play | `data.reviews[].text` | `data.reviews[].rating` | `data.reviews[].date` | `data.reviews[].app_version`, `data.reviews[].likes`, `data.reviews[].developer_reply`, `data.reviews[].link` |
    | App Store | `data.reviews[].attributes.title`, `data.reviews[].attributes.review` | `data.reviews[].attributes.rating` | `data.reviews[].attributes.date` | none |
 
-4. **Clean**: drop repeats by `data.reviews[].id` (the two App Store orders overlap) and reviews without a reason ("bad
-   app"). Count both.
+4. **Clean**: drop repeats by `data.reviews[].id` (the App Store orders overlap) and reviews without a reason. Count both.
 
 5. **Label.** Each review gets one main complaint and, if there is one, a wish ("add an export"). Put them into themes
    in plain words. Wishes count from every star rating, complaints from 1 to 3 stars.
@@ -112,8 +109,7 @@ Google Play reviews have their own link. App Store reviews do not: link the app 
 
 ## When data is missing
 
-- Fewer than 30 reviews with a reason: list them, without shares.
-- The app is in one store only: say so and finish with that one.
+- Fewer than 30 reviews with a reason: list them, without shares. App in one store only: say so and use that one.
 - You read the low ratings on purpose. Write "of the low-rated reviews read", never "of users"; the overall rating from
   step 2 shows how common low ratings are.
 

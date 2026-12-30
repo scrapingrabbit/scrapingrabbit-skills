@@ -4,11 +4,11 @@ Research workflows for AI agents. Each one ends in a table or a short report wit
 
 | Skill | Use it when you want to know | You get | Credits for a normal run |
 | --- | --- | --- | --- |
-| [`ad-library-teardown`](skills/ad-library-teardown/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google, LinkedIn and TikTok | a table of messages, offers and long-running ads, and what nobody says yet | 120 |
 | [`app-review-mining`](skills/app-review-mining/SKILL.md) | what users dislike or miss in an app | complaints and wishes from up to 380 store reviews, counted, with quotes and versions | 160 |
-| [`comment-mining`](skills/comment-mining/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube, TikTok or Instagram comments, counted, with quotes | 110 |
+| [`breakout-posts`](skills/breakout-posts/SKILL.md) | which posts of an account did far better than usual | posts at 3 times the account's median or more, and what they share | 30 |
+| [`comment-insights`](skills/comment-insights/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube, TikTok or Instagram comments, counted, with quotes | 110 |
+| [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google, LinkedIn and TikTok | a table of messages, offers and long-running ads, and what nobody says yet | 120 |
 | [`local-lead-list`](skills/local-lead-list/SKILL.md) | which businesses of one type are in a place | a CSV of up to 60 businesses with phone, website, email and rating | 75 |
-| [`outlier-post-finder`](skills/outlier-post-finder/SKILL.md) | which posts of an account did far better than usual | posts at 3 times the account's median or more, and what they share | 30 |
 | [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what a page must cover to compete in a Google search | subtopics counted over the ranking pages, open questions, an outline | 165 |
 | [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the full catalogues side by side, and what changed since the last run | 120 |
 | [`transcript-research`](skills/transcript-research/SKILL.md) | what videos say about a question | where eight videos agree and disagree, with quotes linked to the second | 90 |
@@ -27,7 +27,7 @@ npx skills add scrapingrabbit/scrapingrabbit-skills
 One skill, or all of them:
 
 ```bash
-npx skills add scrapingrabbit/scrapingrabbit-skills --skill comment-mining
+npx skills add scrapingrabbit/scrapingrabbit-skills --skill comment-insights
 npx skills add scrapingrabbit/scrapingrabbit-skills --skill '*'
 ```
 
@@ -35,11 +35,11 @@ Or copy a folder from `skills/` into your agent's skills folder (for Claude Code
 
 ## Try it
 
-- **ad-library-teardown**: "What are Notion, Coda and ClickUp advertising in the US right now?"
 - **app-review-mining**: "What do people complain about most in the Notion app?"
-- **comment-mining**: "Mine the comments under the top videos on meal prep for questions I could answer in my next video."
+- **breakout-posts**: "Which videos of @mkbhd did far better than usual?"
+- **comment-insights**: "Go through the comments under the top videos on meal prep for questions I could answer in my next video."
+- **competitor-ads-report**: "What are Notion, Coda and ClickUp advertising in the US right now?"
 - **local-lead-list**: "Make me a list of 50 physiotherapists in Leeds with phone and email."
-- **outlier-post-finder**: "Which videos of @mkbhd did far better than usual?"
 - **serp-content-brief**: "Write a content brief for 'how to descale an espresso machine' in the US."
 - **shopify-catalog-compare**: "Compare the prices and discounts of these three Shopify stores: ..."
 - **transcript-research**: "What do YouTube videos say about whether a heat pump pays off in an old house?"

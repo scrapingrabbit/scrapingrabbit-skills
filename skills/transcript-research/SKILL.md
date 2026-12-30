@@ -11,7 +11,7 @@ metadata:
 Answers a question from what is said in about eight videos, so the user does not have to watch them.
 
 **Use another way** for one video (read its transcript and summarize it), for what viewers write
-(`comment-mining`), and for facts that need a stronger source than a video.
+(`comment-insights`), and for facts that need a stronger source than a video.
 
 ## Ask first
 

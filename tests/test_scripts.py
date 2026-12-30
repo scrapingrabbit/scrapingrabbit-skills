@@ -189,8 +189,8 @@ class ScriptTests(unittest.TestCase):
         self.assertNotIn("example.com", " ".join(a for a in call["args"] if not a.startswith("http")))
 
     def test_one_copied_workflow_works_alone_and_only_calls_its_own_endpoints(self):
-        alone = os.path.join(self.home, "comment-mining")
-        shutil.copytree(os.path.join(SKILLS, "comment-mining"), alone)
+        alone = os.path.join(self.home, "comment-insights")
+        shutil.copytree(os.path.join(SKILLS, "comment-insights"), alone)
         run = lambda path: subprocess.run(["bash", os.path.join(alone, "scripts", "call.sh"), path], text=True, capture_output=True, timeout=30,
                                           env={"PATH": self.bin + os.pathsep + os.environ["PATH"], "HOME": self.home, "CURL_LOG": self.log, "SCRAPINGRABBIT_API_KEY": KEY})
         self.assertEqual(run("/youtube/comments").returncode, 0)
@@ -324,7 +324,7 @@ class SkillTextTests(unittest.TestCase):
     def test_text_is_short_and_plain(self):
         for name, text in self.each():
             with self.subTest(skill=name):
-                self.assertLessEqual(len(text.splitlines()), 125)
+                self.assertLessEqual(len(text.splitlines()), 120)
                 self.assertNotRegex(text, "[\u2013\u2014]")
                 self.assertNotIn("{{SETUP}}", text)
                 self.assertIn("Above 200 credits, stop", text)

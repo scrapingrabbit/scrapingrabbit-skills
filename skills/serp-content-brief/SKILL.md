@@ -10,13 +10,11 @@ metadata:
 
 Tells a writer what a page must cover for one search, based on the pages that rank today.
 
-**Use another way** for search volume or keyword difficulty (not in this data), for technical SEO problems, and for
-writing the article itself: this is the plan for it.
+**Use another way** for search volume, keyword difficulty, technical SEO, and for writing the article itself.
 
 ## Ask first
 
-- Which search, in which country and language?
-- Who is the page for, and what should they do after reading it?
+- Which search, country and language? Who is the page for, and what should they do after reading it?
 - Is there a page already? Its link adds a column to the comparison.
 
 ## Cost
@@ -90,9 +88,8 @@ Before the first paid call:
 - One line: search, country, date, pages read (linked) and pages that could not be read.
 - What the searcher wants, in one sentence, with the kinds of result behind it.
 - Table: Subtopic | Covered by (n of n) | Best example (linked) | User's page (yes, thin, no).
-- Gaps: questions that no page answers, with where the question came from.
-- Outline: working title, headings in order, one line each on what to say. Mark the parts that need the user's own data,
-  photos or experience.
+- Gaps: questions that no page answers, and where each came from (`data.related_questions[]` can be empty).
+- Outline: working title, headings in order, one line each. Mark what needs the user's own data, photos or experience.
 - For an existing page: the 5 changes to make first.
 - Last line: calls made and credits used.
 
@@ -113,7 +110,6 @@ Before the first paid call:
 ## When data is missing
 
 - Fewer than 5 pages read: say the brief is thin, and count in pages, never in percent.
-- `data.related_questions[]` can be empty. Then say where the questions came from instead.
 - Ranking has causes this data does not show, such as links and brand. Do not promise a position.
 - Use the pages as evidence of what is covered. Do not copy their sentences into the outline.
 

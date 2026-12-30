@@ -1,12 +1,12 @@
 ---
-name: comment-mining
+name: comment-insights
 description: Reads the comments under YouTube, TikTok or Instagram posts and sorts them into questions, complaints and wishes, counted by theme with quotes and links. Use when the user wants to know what viewers ask, dislike or want, needs FAQ or content ideas in the audience's own words, or wants to learn from the comments under a competitor's video. Needs a ScrapingRabbit API key; a normal run costs 110 credits (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
 ---
 
-# Comment mining
+# Comment insights
 
 Turns a few hundred comments into a short list of what people ask, dislike and want, with a count for each theme.
 
@@ -112,5 +112,5 @@ commenter's name.
 ## Example prompts
 
 - "What do people complain about in the comments of these two espresso machine reviews? <links>"
-- "Mine the comments under the top videos on meal prep for questions I could answer in my next video."
+- "Go through the comments under the top videos on meal prep for questions I could answer in my next video."
 - "What do viewers of this TikTok wish the product could do? <link>"
