@@ -35,21 +35,19 @@ After step 1 you know the exact cost: for each store, `data.products_count` divi
 1. **Look at each store.**
 
    ```bash
-   scripts/call.sh /shopify/store store="STORE_DOMAIN"
+   scripts/call.sh /shopify/store store='STORE_DOMAIN'
    ```
 
    Keep `data.name`, `data.currency`, `data.country` and `data.products_count`. Work out the exact cost and tell the user.
    For a store with more than 2,500 products, ask whether the first pages are enough; the report must then say so.
-
 2. **Read all products.**
 
    ```bash
-   scripts/call.sh /shopify/products store="STORE_DOMAIN" limit="250" page="1"
+   scripts/call.sh /shopify/products store='STORE_DOMAIN' limit='250' page='1'
    ```
 
    Send `data.next_page` as `page` until it is null or you have `data.products_count` products. If a page of 250 fails
-   twice, start that store again with `limit="100"` (more calls, so tell the user).
-
+   twice, start that store again with `limit='100'` (more calls, so tell the user).
 3. **Compute for each store**, with a script:
 
    | Figure | Rule |
@@ -62,10 +60,8 @@ After step 1 you know the exact cost: for each store, `data.products_count` divi
    | Range | the 5 most common `data.products[].product_type`, with count and median price each |
 
    Leave out gift cards, samples and shipping protection (by title or type), and say how many.
-
 4. **Compare like with like.** Product types have different names in each store ("Tees", "T-Shirts"): match them by
    meaning and show the match. Compare prices only between stores with the same `data.currency`; do not convert.
-
 5. **Save one CSV per store**, `catalogue-STORE-YYYY-MM-DD.csv`: id (`data.products[].id`), title
    (`data.products[].title`), type, lowest price, highest compare-at price, available, created, link
    (`data.products[].url`). If the user has a file from an earlier run, match by id and list the products added,
@@ -79,7 +75,6 @@ After step 1 you know the exact cost: for each store, `data.products_count` divi
 - The 5 newest products and the 5 largest discounts of each store, linked.
 - "What stands out": 3 to 5 sentences, each with its figure, such as "Store B has 60% of its range on sale, store A 8%".
 - Changes since the last run, if there is an earlier file.
-- Last line: calls made and credits used.
 
 {{RULES}}
 

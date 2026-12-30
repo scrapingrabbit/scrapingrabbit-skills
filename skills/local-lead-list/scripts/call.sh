@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Usage: call.sh /youtube/transcript url=https://www.youtube.com/watch?v=dQw4w9WgXcQ
+# Usage: call.sh /youtube/transcript url='https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 # One GET to the ScrapingRabbit API. Only paths listed in endpoints.txt are allowed. Prints the JSON answer.
 set -euo pipefail
 path="${1:-}"

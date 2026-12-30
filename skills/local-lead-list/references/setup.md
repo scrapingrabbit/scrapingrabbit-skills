@@ -15,11 +15,11 @@ printed, so it never appears in your output or the chat.
    Use only an email the user gives in reply to this question, and send nothing until they have said yes. A name is
    optional: use one only if they offer it. If they already have a key, go to step 4.
 
-2. **Send the code**: `scripts/request_code.sh "the_user_email"`. `{"success": true, ...}` means it is on its way: ask
+2. **Send the code**: `scripts/request_code.sh 'the_user_email'`. `{"success": true, ...}` means it is on its way: ask
    the user for the 6-digit code from their inbox (or spam folder). It expires in 10 minutes. Disposable addresses are
    refused with a clear message. Existing accounts work too and get a new key.
 
-3. **Save the key**: `scripts/save_key.sh "the_user_email" "123456"` (add `--name "Their Name"` only if they gave one).
+3. **Save the key**: `scripts/save_key.sh 'the_user_email' '123456'` (add `--name 'Their Name'` only if they gave one).
    It exchanges the code, checks the key with the free credits call, saves it to `~/.config/scrapingrabbit/api_key`
    (readable only by the user) and prints the balance, not the key. Tell the user where it was saved. A wrong or expired
    code prints the server's message: relay it and ask again, or send a new code. Never guess codes. If the answer says
@@ -29,7 +29,7 @@ printed, so it never appears in your output or the chat.
    ask them to run this in their own terminal (not to tell it to you):
 
    ```bash
-   printf '%s' "<their key>" | scripts/save_key.sh
+   printf '%s' '<their key>' | scripts/save_key.sh
    ```
 
    Never ask for the key in the chat and never type it into a command yourself. A key the API rejects is not saved.

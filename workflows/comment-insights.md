@@ -35,19 +35,18 @@ TikTok is cheaper: 50 comments a call, so 200 comments take 4 calls (40 credits)
 1. **Pick the videos** when the user gave a topic. Prefer videos on exactly that topic over videos with the most views.
 
    ```bash
-   scripts/call.sh /youtube/search query="TOPIC" limit="20"
-   scripts/call.sh /tiktok/search/videos query="TOPIC" limit="30"
+   scripts/call.sh /youtube/search query='TOPIC' limit='20'
+   scripts/call.sh /tiktok/search/videos query='TOPIC' limit='30'
    ```
 
    YouTube: `data.video_results[].title`, `data.video_results[].link`, `data.video_results[].views` (text like
    "312,534 views"). TikTok: `data.videos[].link`, `data.videos[].stats.comments` (a number, so take videos with many).
-
 2. **Read the comments.**
 
    ```bash
-   scripts/call.sh /youtube/comments url="VIDEO_LINK"
-   scripts/call.sh /tiktok/comments url="VIDEO_LINK" count="50"
-   scripts/call.sh /instagram/comments url="POST_LINK"
+   scripts/call.sh /youtube/comments url='VIDEO_LINK'
+   scripts/call.sh /tiktok/comments url='VIDEO_LINK' count='50'
+   scripts/call.sh /instagram/comments url='POST_LINK'
    ```
 
    | Platform | Text | Likes | Link to quote | Next page |
@@ -58,13 +57,10 @@ TikTok is cheaper: 50 comments a call, so 200 comments take 4 calls (40 credits)
 
    Stop when there is no next page. On YouTube `data.total_comments` counts this page only, not the video. TikTok's
    `data.total` and Instagram's `data.total_comments` do count the whole post.
-
 3. **Clean**: drop repeats by id (`data.comments[].comment_id` on YouTube, `data.comments[].id` elsewhere), comments
    with only emoji or a name tag, and advertising. Remember how many you dropped.
-
 4. **Label every comment left**, one label each: question, complaint, wish, praise, other. Then give questions,
    complaints and wishes a theme in a few plain words. Go through all of them in batches; do not stop at the first page.
-
 5. **Count.** A theme needs at least 3 different comments; single remarks go under "Said once", at most 5. Share =
    comments in the theme / comments left after cleaning. Sort by number of comments, then by likes. The labels must add
    up to the number of comments left.
@@ -75,7 +71,6 @@ TikTok is cheaper: 50 comments a call, so 200 comments take 4 calls (40 credits)
 - Table: Theme | Type | Comments | Share | Likes | Quote | Link. At most 12 rows.
 - "Questions to answer": the real questions, each worded once, most asked first.
 - "What to do with it": 3 points that serve the user's goal, each naming the theme behind it.
-- Last line: calls made and credits used.
 
 Quotes are exact and short (25 words at most), in the original language with a translation if needed, without the
 commenter's name.

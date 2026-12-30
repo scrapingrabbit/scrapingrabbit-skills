@@ -275,10 +275,10 @@ class SkillTextTests(unittest.TestCase):
                             continue  # a placeholder such as VIDEO_LINK
                         self.check_value(f"{path} {param}={value}", value, known["params"][param])
                 rules = [known for path in read("skills", name, "scripts", "endpoints.txt").split() for known in self.spec[path]["params"].items()]
-                # In running text: "as `cursor`" and "`limit="100"`".
+                # In running text: "as `cursor`" and "`limit='100'`".
                 for param in re.findall(r"\bas `([a-z_]+)`", text):
                     self.assertIn(param, [known for known, _ in rules])
-                for param, value in re.findall(r"`([a-z_]+)=\"([^`\"]*)\"`", text):
+                for param, value in re.findall(r"`([a-z_]+)='([^`']*)'`", text):
                     self.assertIn(param, [known for known, _ in rules])
                     for rule in [rule for known, rule in rules if known == param and "enum" in rule]:
                         self.assertIn(value, rule["enum"])

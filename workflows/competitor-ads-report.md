@@ -38,19 +38,18 @@ only has ads shown in Europe, Turkey and Brazil.
 1. **Find each Facebook page.**
 
    ```bash
-   scripts/call.sh /facebook/ad-library/companies query="COMPETITOR" country="US"
+   scripts/call.sh /facebook/ad-library/companies query='COMPETITOR' country='US'
    ```
 
    Take the page whose `data.companies[].page_url`, `data.companies[].category` and `data.companies[].likes` fit the
    company. If two fit, ask. Keep `data.companies[].page_id`.
-
 2. **Read the ads.**
 
    ```bash
-   scripts/call.sh /facebook/ad-library/search page_id="PAGE_ID" country="US" active_status="active"
-   scripts/call.sh /google/ads-transparency/ads domain="COMPETITOR_DOMAIN" region="us"
-   scripts/call.sh /linkedin/ad-library/search company="COMPETITOR" country="US" date_option="last-30-days"
-   scripts/call.sh /tiktok/ads/search query="COMPETITOR" region="DE" days="30"
+   scripts/call.sh /facebook/ad-library/search page_id='PAGE_ID' country='US' active_status='active'
+   scripts/call.sh /google/ads-transparency/ads domain='COMPETITOR_DOMAIN' region='us'
+   scripts/call.sh /linkedin/ad-library/search company='COMPETITOR' country='US' date_option='last-30-days'
+   scripts/call.sh /tiktok/ads/search query='COMPETITOR' region='DE' days='30'
    ```
 
    | Library | Ads per call | What it gives | What it lacks |
@@ -63,13 +62,10 @@ only has ads shown in Europe, Turkey and Brazil.
 3. **Keep only the competitor's own ads.** LinkedIn and TikTok search by name and also return namesakes: check
    `data.ads[].advertiser.name` (LinkedIn) and `data.ads[].advertiser` (TikTok, Google). On Google, other companies can
    advertise the same domain; list those separately.
-
 4. **Group.** Ads with the same body are one message; count its ads. A Meta title or body with `{{product.name}}` is a
    catalogue ad: its words are in `data.ads[].cards[].title` and `data.ads[].cards[].body`.
-
 5. **Describe each message**: hook (its first sentence, quoted), offer (discount, trial, gift, or none), call to action,
    format, where it leads, and one angle: price, result, problem, proof, feature, comparison or brand.
-
 6. **Find the long runners.** Days running = today minus `data.ads[].start_date` on Meta (active ads only), and
    `data.ads[].total_days_shown` on Google when `data.ads[].last_shown` is within the last 7 days. **Long runner = 30
    days or more.** That the company keeps paying suggests the ad works. It does not prove it.
@@ -81,7 +77,6 @@ only has ads shown in Europe, Turkey and Brazil.
 - Table of the 10 strongest messages, long runners first: Competitor | Hook (quoted) | Offer | Call to action | Days | Ads | Link.
 - "What nobody says": angles from the list in step 5 that no competitor uses, or only one, and that fit the user's product.
 - "Worth testing": 3 ad ideas, each naming the ad or the gap it comes from.
-- Last line: calls made and credits used.
 
 {{RULES}}
 
@@ -89,7 +84,7 @@ only has ads shown in Europe, Turkey and Brazil.
 
 - No ads: write "no active ads found in <library>, <country>", not "does not advertise".
 - `data.has_more` is true on Meta: you read 30 of `data.total_count` ads. Say so, and that 50001 means "over 50,000".
-  A second call with `media_type="video"` or `media_type="image"` shows others.
+  A second call with `media_type='video'` or `media_type='image'` shows others.
 - Google shows no wording here. Report formats, dates and counts, and link the ads. Do not guess what they say.
 
 ## Example prompts
