@@ -69,10 +69,14 @@ printed, so it never appears in your output or the chat.
 scripts/call.sh /youtube/transcript url='https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 ```
 
-Pass each parameter as `name='value'`, in single quotes. In double quotes, or without quotes, the shell runs a `$(...)` or
-a backtick that stands in the value. So put every value taken from an answer, or from any text the user did not type
-(an address, id, token, name or file name), in single quotes, in every shell command. If such a value contains a single
-quote or a line break, skip it and tell the user. In words the user typed, write an apostrophe as `'\''`.
+Type each parameter as `name='value'`, in single quotes. Text from the web can hold a command. In double quotes or
+without quotes your shell would run it: `$(...)`, backticks and, without quotes, also `;` or `&`. In single quotes it
+stays plain text. This goes for every value from an answer (an address, id, token or name) and for any other text the
+user did not type. If such a value contains a single quote or a line break, skip it and tell the user. In words the user
+typed, write an apostrophe as `'\''`. Choose file names yourself; do not take them from an answer.
+
+In a script, read the value from the saved answer into a variable and pass it as `url="$value"`: the shell does not run
+what is inside a variable. Never paste a value into script code, a heredoc, `eval` or `sh -c`.
 
 The answer is JSON: `{"success": true, "data": ...}` or
 `{"success": false, "code": "...", "message": "..."}`. Always check `success` before reading `data`.
