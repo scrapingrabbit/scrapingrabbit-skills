@@ -6,6 +6,7 @@ uses the real curl with every HTTPS connection sent to a closed local port.
 """
 import json
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -180,6 +181,53 @@ class ScriptTests(unittest.TestCase):
         call = self.calls()[0]
         self.assertEqual(json.loads(call["stdin"]), {"email": 'a"b@example.com'})
         self.assertNotIn("example.com", " ".join(a for a in call["args"] if not a.startswith("http")))
+
+
+def shell_examples(text):
+    """The code in a Markdown text (blocks and inline) that runs a script or shows a parameter, whole, so a value that
+    goes on over a line break is still seen."""
+    blocks = re.findall(r"```[a-z]*\n(.*?)```", text, re.S)
+    inline = re.findall(r"`([^`]+)`", re.sub(r"```.*?```", "", text, flags=re.S))
+    return [code for code in blocks + inline if "scripts/" in code or "--name" in code or re.search(r"\b[a-z_]+=[\"']", code)]
+
+
+def badly_quoted(code):
+    """Whether a value stands outside single quotes. In double quotes or bare, the shell would run a $(...) in it.
+    A whole variable in double quotes is safe: the shell does not run what is inside it."""
+    rest = re.sub(r"'[^']*'", "''", code)
+    rest = re.sub(r'\b([a-z_]+)="\$[a-z_]+"(?=\s|$)', r"\1=''", rest)
+    bare = r"\b[a-z_]+=(?!'')|(?:request_code\.sh|save_key\.sh|--name) +(?!'|--name)\S"
+    return '"' in rest or "$" in rest or re.search(bare, rest) is not None
+
+
+class QuotingTests(unittest.TestCase):
+    def test_every_value_in_an_example_is_in_single_quotes(self):
+        for folder, _, files in os.walk(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")):
+            for name in [f for f in files if f.endswith(".md") and f != "README.md" and "/.git" not in folder]:
+                with open(os.path.join(folder, name), encoding="utf-8") as f:
+                    for code in shell_examples(f.read()):
+                        self.assertFalse(badly_quoted(code), f"{name}: {code}")
+
+    def test_the_check_sees_every_unsafe_form(self):
+        call = "scripts/call.sh /scrape/url "
+        for value in ['url="LINK"', "url=LINK", 'url="LINK\nMORE"', "url='A'\"B\"", 'format=\'text\' \\\n  url="LINK"', "url=$LINK"]:
+            self.assertEqual([badly_quoted(code) for code in shell_examples(f"```bash\n{call}{value}\n```")], [True], value)
+        self.assertFalse(badly_quoted(call + "url='LINK' format='text'"))
+        self.assertFalse(badly_quoted(call + 'url="$value"'))
+        for code in ["scripts/request_code.sh the_user_email", 'scripts/save_key.sh \'a\' --name "Their Name"', '--name "Their Name"', 'url="$value$(date)"', "url='$value'\"x\""]:
+            self.assertEqual([badly_quoted(found) for found in shell_examples(f"`{code}`")], [True], code)
+
+    def test_the_shell_runs_nothing_in_a_single_quoted_value(self):
+        with tempfile.TemporaryDirectory() as folder:
+            value = "https://example.com/$(touch ran)`touch ran`\n$(touch ran)"
+            out = subprocess.run(["bash", "-c", f"printf %s url='{value}'"], cwd=folder, text=True, capture_output=True, timeout=10)
+            self.assertEqual((out.stdout, os.listdir(folder)), ("url=" + value, []))
+
+    def test_the_shell_runs_nothing_that_is_inside_a_variable(self):
+        with tempfile.TemporaryDirectory() as folder:
+            value = "https://example.com/$(touch ran)`touch ran`"
+            out = subprocess.run(["bash", "-c", 'value=$(cat); printf %s url="$value"'], cwd=folder, input=value, text=True, capture_output=True, timeout=10)
+            self.assertEqual((out.stdout, os.listdir(folder)), ("url=" + value, []))
 
 
 if __name__ == "__main__":

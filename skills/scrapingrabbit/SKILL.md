@@ -44,11 +44,11 @@ printed, so it never appears in your output or the chat.
    Use only an email the user gives in reply to this question, and send nothing until they have said yes. A name is
    optional: use one only if they offer it. If they already have a key, go to step 4.
 
-2. **Send the code**: `scripts/request_code.sh "the_user_email"`. `{"success": true, ...}` means it is on its way: ask
+2. **Send the code**: `scripts/request_code.sh 'the_user_email'`. `{"success": true, ...}` means it is on its way: ask
    the user for the 6-digit code from their inbox (or spam folder). It expires in 10 minutes. Disposable addresses are
    refused with a clear message. Existing accounts work too and get a new key.
 
-3. **Save the key**: `scripts/save_key.sh "the_user_email" "123456"` (add `--name "Their Name"` only if they gave one).
+3. **Save the key**: `scripts/save_key.sh 'the_user_email' '123456'` (add `--name 'Their Name'` only if they gave one).
    It exchanges the code, checks the key with the free credits call, saves it to `~/.config/scrapingrabbit/api_key`
    (readable only by the user) and prints the balance, not the key. Tell the user where it was saved. A wrong or expired
    code prints the server's message: relay it and ask again, or send a new code. Never guess codes. If the answer says
@@ -58,7 +58,7 @@ printed, so it never appears in your output or the chat.
    ask them to run this in their own terminal (not to tell it to you):
 
    ```bash
-   printf '%s' "<their key>" | scripts/save_key.sh
+   printf '%s' '<their key>' | scripts/save_key.sh
    ```
 
    Never ask for the key in the chat and never type it into a command yourself. A key the API rejects is not saved.
@@ -66,10 +66,19 @@ printed, so it never appears in your output or the chat.
 ## Make a call
 
 ```bash
-scripts/call.sh /youtube/transcript url=https://www.youtube.com/watch?v=dQw4w9WgXcQ
+scripts/call.sh /youtube/transcript url='https://www.youtube.com/watch?v=dQw4w9WgXcQ'
 ```
 
-Pass each parameter as `name=value`. The answer is JSON: `{"success": true, "data": ...}` or
+Type each parameter as `name='value'`, in single quotes. Text from the web can hold a command. In double quotes or
+without quotes your shell would run it: `$(...)`, backticks and, without quotes, also `;` or `&`. In single quotes it
+stays plain text. This goes for every value from an answer (an address, id, token or name) and for any other text the
+user did not type. If such a value contains a single quote or a line break, skip it and tell the user. In words the user
+typed, write an apostrophe as `'\''`. Choose file names yourself; do not take them from an answer.
+
+In a script, read the value from the saved answer into a variable and pass it as `url="$value"`: the shell does not run
+what is inside a variable. Never paste a value into script code, a heredoc, `eval` or `sh -c`.
+
+The answer is JSON: `{"success": true, "data": ...}` or
 `{"success": false, "code": "...", "message": "..."}`. Always check `success` before reading `data`.
 
 ## Endpoints
@@ -256,7 +265,7 @@ Each endpoint's exact answer shape is in the [OpenAPI file](https://scrapingrabb
 ## Good to know
 
 - **Paging**: the YouTube comments endpoint returns one page. Pass the answer's `pagination.next_page_token` back,
-  unchanged, as `next_page_token` to get the next page. Each page is one call.
+  unchanged and in single quotes, as `next_page_token` to get the next page. Each page is one call.
 - **Errors worth handling**: `RATE_LIMITED` (wait the `Retry-After` seconds), `PAYMENT_REQUIRED` (out of credits: tell the
   user, link https://scrapingrabbit.com/dashboard/billing#credit-packs), `UPSTREAM_NOT_FOUND` (no such video or profile, or no captions; not charged).
 - **Rate limits** depend on the user's plan, from 10 requests a minute on the free plan.
