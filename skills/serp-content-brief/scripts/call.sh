@@ -13,7 +13,7 @@ if [ -z "$key" ] && [ -r "$key_file" ]; then
   key="$(tr -d '[:space:]' < "$key_file")"
 fi
 if [ -z "$key" ]; then
-  echo "No API key yet. Follow 'Setup' in SKILL.md: scripts/request_code.sh <email>, then scripts/save_key.sh <email> <code>." >&2
+  echo "No API key yet. Ask the user first, then follow 'Setup' in SKILL.md. Send no email address before the user has said yes." >&2
   exit 2
 fi
 # The key becomes a header line, so anything but these characters (a line break, for example) could add headers.

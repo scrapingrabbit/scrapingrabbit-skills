@@ -221,6 +221,17 @@ def cost_tables(text):
         yield [[cell.strip() for cell in line.strip("|").split("|")] for line in table.strip().split("\n")]
 
 
+# The endpoint behind each table row that starts with a platform's name.
+ROW_ENDPOINTS = {
+    "app-review-mining": {"Google Play": "/google/play/reviews", "App Store": "/apple/reviews"},
+    "breakout-posts": {"YouTube": "/youtube/channel/videos", "TikTok": "/tiktok/profile/videos", "Instagram": "/instagram/reels",
+                       "Bluesky": "/bluesky/posts", "Threads": "/threads/posts"},
+    "comment-insights": {"YouTube": "/youtube/comments", "TikTok": "/tiktok/comments", "Instagram": "/instagram/comments"},
+    "competitor-ads-report": {"Meta": "/facebook/ad-library/search", "Google": "/google/ads-transparency/ads",
+                              "LinkedIn": "/linkedin/ad-library/search", "TikTok": "/tiktok/ads/search"},
+}
+
+
 class SkillTextTests(unittest.TestCase):
     spec = json.loads(read("tests", "spec.json"))
     workflows = sorted(f[:-3] for f in os.listdir(os.path.join(ROOT, "workflows")) if not f.startswith("_"))
@@ -296,10 +307,24 @@ class SkillTextTests(unittest.TestCase):
         for name, text in self.each():
             with self.subTest(skill=name):
                 paths = read("skills", name, "scripts", "endpoints.txt").split()
-                known = {field for path in paths for field in self.spec[path]["fields"]}
-                named = set(re.findall(r"`(data\.[^` ]+)`", text))
+                named = re.findall(r"`(data\.[^` ]+)`", text)
                 self.assertTrue(named)
-                self.assertEqual(named - known, set())
+                self.assertEqual([field for field in named if not any(self.has_field(path, field) for path in paths)], [])
+
+    def has_field(self, path, field):
+        parent, _, last = field.rpartition(".")
+        known = self.spec[path]
+        return field in known["fields"] or (parent in known["fields"] and last in known["described"])
+
+    def test_a_table_row_only_names_fields_of_its_own_endpoint(self):
+        for name, endpoints in ROW_ENDPOINTS.items():
+            text = read("skills", name, "SKILL.md")
+            for label, path in endpoints.items():
+                with self.subTest(skill=name, row=label):
+                    row = "".join(re.findall(rf"^ *\| {label}\b.*`data\..*$", text, re.M))
+                    self.assertTrue(row)
+                    self.assertEqual([f for f in re.findall(r"`(data\.[^` ]+)`", row) if not self.has_field(path, f)], [])
+                    self.assertLessEqual(set(re.findall(r"\bas `([a-z_]+)`", row)), set(self.spec[path]["params"]))
 
     def test_costs_match_the_spec_and_add_up(self):
         for name, text in self.each():

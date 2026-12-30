@@ -2,3 +2,4 @@
 /tiktok/transcript
 /youtube/search
 /youtube/transcript
+/youtube/video

@@ -1,6 +1,6 @@
 ---
 name: serp-content-brief
-description: Reads the pages that rank on Google for a search and writes a content brief - what nearly all of them cover, what only some do, which questions none answers, and what the user's own page lacks. Use when the user plans an article or landing page for a keyword, asks why competitors rank above them, or wants to update an existing page. Needs a ScrapingRabbit API key; a normal run costs 165 credits (a new account gets 1,000 free).
+description: Reads the pages that rank on Google for a search and writes a content brief - what most of them cover, what only some do, which questions none answers, and what the user's own page lacks. Use when the user plans an article or landing page for a keyword, asks why competitors rank above them, or wants to update an existing page. Needs a ScrapingRabbit API key; a normal run costs 165 credits (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
@@ -42,19 +42,20 @@ Tells a writer what a page must cover for one search, based on the pages that ra
    `data.organic_results[].date`. Questions people ask: `data.related_questions[]`, and `data.suggestions[].value` where
    `data.suggestions[].type` is QUERY. Suggestions show wording, not volume. They come from Google's US side: skip that
    call for another country or language.
-2. **Note the kind of each result**: article, list, product or category page, tool, forum, video. If most are product
-   pages or tools, an article will hardly rank. Tell the user that before you spend more.
+2. **Note the kind of each result** from title and domain: article, list, product or category page, tool, forum, video.
+   If most are product pages or tools, an article will hardly rank. Tell the user that before you spend more. Take
+   videos and forums off the list now: they stay in the count of kinds, but you do not pay for their address or text.
 3. **Get the addresses.** `data.organic_results[].resolved_url` is the real address, but it is null for many results.
-   Start with the ones that have it. For the others, from the top down, until you have 7:
+   Start with the pages left that have it. For the others left, from the top down, until you have 7:
 
    ```bash
    scripts/call.sh /google/goto url='GOOGLE_LINK'
    ```
 
-   GOOGLE_LINK is `data.organic_results[].link`; the address comes back in `data.resolved_url`. Send these one at a time,
-   20 seconds apart, because Google slows them down. After two failures in a row, stop and work with what you have. Never
-   build an address from the domain and the title.
-4. **Read the pages.** Leave out videos and forums.
+   GOOGLE_LINK is `data.organic_results[].link`; the address comes back in `data.resolved_url`. Send these one at a
+   time, 20 seconds apart, because Google slows them down. After two failures in a row, stop and work with what you
+   have. Never build an address from the domain and the title.
+4. **Read the pages.**
 
    ```bash
    scripts/call.sh /scrape/url url='PAGE_LINK' format='markdown'
@@ -62,14 +63,16 @@ Tells a writer what a page must cover for one search, based on the pages that ra
 
    A page counts when `data.metadata.statusCode` is 200 and `data.content` has at least 300 words of real text, not a
    cookie notice or a bot check. Read the user's own page the same way.
-5. **List the subtopics.** Take the headings (`#` to `###`) and the main text of each page, and put headings with the same
-   meaning together. A page covers a subtopic when it has a heading or a full paragraph on it. With n pages read:
+5. **List the subtopics.** Take the headings (`#` to `###`) and the main text of each page, and put headings with the
+   same meaning together. A page covers a subtopic when it has a heading or a full paragraph on it. With n ranking pages
+   read (the user's own page never counts in n):
 
    - **Must have**: at least half of the pages.
    - **Sets a page apart**: at least one page, but fewer than half.
-   - **Gap**: a question from step 1 that no page answers. Search the saved text for its key words before you call it one.
-6. **Count the words** of the main text with a script and give lowest, median and highest. It describes the field; it is
-   not a target.
+   - **Gap**: a question from step 1 that no page answers. Search the saved text for its key words before you call it
+     one.
+6. **Count the words** of the main text with a script: lowest, median, highest. It describes the field, it is not a
+   target.
 
 ## Report
 

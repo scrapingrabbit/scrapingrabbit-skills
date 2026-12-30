@@ -2,12 +2,12 @@
 
 Research workflows for AI agents. Each one ends in a table or a short report with a source link for every claim, made from public web data. They work in Claude Code, Codex, Cursor and other agents that read `SKILL.md`, and fetch the data through the [ScrapingRabbit](https://scrapingrabbit.com) API.
 
-| Skill | Use it when you want to know | You get | Credits for a normal run |
+| Skill | Question it answers | You get | Credits for a normal run |
 | --- | --- | --- | --- |
 | [`app-review-mining`](skills/app-review-mining/SKILL.md) | what users dislike or miss in an app | complaints and wishes from up to 380 store reviews, counted, with quotes and versions | 160 |
 | [`breakout-posts`](skills/breakout-posts/SKILL.md) | which posts of an account did far better than usual | posts at 3 times the account's median or more, and what they share | 30 |
-| [`comment-insights`](skills/comment-insights/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube, TikTok or Instagram comments, counted, with quotes | 110 |
-| [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google, LinkedIn and TikTok | a table of messages, offers and long-running ads, and what nobody says yet | 120 |
+| [`comment-insights`](skills/comment-insights/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube or TikTok comments (about 12 per Instagram post), counted, with quotes | 110 |
+| [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google and LinkedIn (TikTok on request, for Europe, Turkey and Brazil) | a table of messages and offers, the longest running of the ads read, and angles not seen in them | 120 |
 | [`local-lead-list`](skills/local-lead-list/SKILL.md) | which businesses of one type are in a place | a CSV of up to 60 businesses with phone, website, email and rating | 75 |
 | [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what a page must cover to compete in a Google search | subtopics counted over the ranking pages, open questions, an outline | 165 |
 | [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the full catalogues side by side, and what changed since the last run | 120 |

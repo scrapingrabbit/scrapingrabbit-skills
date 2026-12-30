@@ -39,8 +39,8 @@ TikTok is cheaper: 50 comments a call, so 200 comments take 4 calls (40 credits)
    scripts/call.sh /tiktok/search/videos query='TOPIC' limit='30'
    ```
 
-   YouTube: `data.video_results[].title`, `data.video_results[].link`, `data.video_results[].views` (text like
-   "312,534 views"). TikTok: `data.videos[].link`, `data.videos[].stats.comments` (a number, so take videos with many).
+   YouTube: `data.video_results[].title`, `data.video_results[].link`, `data.video_results[].views` (text like "312,534
+   views"). TikTok: `data.videos[].link`, `data.videos[].stats.comments` (a number, so take videos with many).
 2. **Read the comments.**
 
    ```bash

@@ -11,8 +11,8 @@ metadata:
 A post with 500,000 views says little until you know what the account normally gets. This skill compares each post with
 the account's own median and lists the ones far above it.
 
-**Use another way** for one single post (there is nothing to compare it with), for a topic across many accounts, and
-for X: X shows logged-out visitors many accounts' older famous posts instead of the newest, so a median would be wrong.
+**Use another way** for one single post (there is nothing to compare it with), for a topic across many accounts, and for
+X: X shows logged-out visitors many accounts' older famous posts instead of the newest, so a median would be wrong.
 
 ## Ask first
 
@@ -56,28 +56,30 @@ Other platforms, for about the same number of posts:
    | Bluesky | `data.posts[].likes` | `data.posts[].url` | `data.posts[].created_at` | send `data.cursor` as `cursor` |
    | Threads | `data.posts[].like_count` | `data.posts[].url` | `data.posts[].created_at` | none |
 
-   YouTube Shorts are a separate list (`tab='shorts'`, no dates). Score them apart from long videos: their views are on
-   another scale.
-2. **Clean the list.** Turn "1.2K", "56M" and "2,227 views" into numbers. Drop pinned reels (`data.reels[].pinned`),
-   Bluesky reposts (`data.posts[].is_repost`), replies (`data.posts[].reply_to` is not null on Bluesky,
-   `data.posts[].is_reply` on Threads), and posts whose count is null (hidden by the account). TikTok does not mark
-   pinned videos: drop videos at the top that are older than the ones below them. Remember how many you dropped.
-3. **Score.** Median = the middle value of all posts left that are at least 7 days old (undated posts count too).
+   YouTube Shorts are a separate list (`tab='shorts'`, no dates): score them apart, as their views are on another scale.
+2. **Clean the list.** Turn "1.2K", "56M" and "2,227 views" into numbers. Drop Bluesky reposts
+   (`data.posts[].is_repost`), replies (`data.posts[].reply_to` is not null on Bluesky, `data.posts[].is_reply` on
+   Threads), and posts whose count is null (hidden by the account). Remember how many. Replies and reposts fill part of a
+   Bluesky page: if few own posts are left, offer another page (10 credits). Keep pinned reels (`data.reels[].pinned`) out of
+   the median, but list them with their score, marked "pinned". TikTok has no such mark: treat videos at the top that
+   are older than the ones below them the same way.
+3. **Score.** Median = the middle value of all posts left, not pinned, at least 7 days old (undated posts count too).
    Score = post / median. **Outlier = score of 3 or more.** A post younger than 7 days can be an outlier, marked "still
-   growing". With fewer than 10 posts in the median, show the posts but give no scores. With no outlier, say so and show
-   the top 3 with their scores. YouTube counts are rounded, so give one decimal.
+   growing". Fewer than 10 posts in the median: no scores, only the list. No outlier: say so and show the top 3. YouTube
+   counts are rounded, so give one decimal.
 4. **Look for what they share**: subject, title form, length, format. TikTok text is in `data.videos[].description`,
    YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Name a pattern only when at least 3
-   outliers have it, and always say how many of the other posts have it too: a habit of the whole account explains
-   nothing.
-5. **Optional, 10 credits each, ask first**: the opening words of the top outliers
-   (`scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`).
-   Reels come without a caption: `scripts/call.sh /instagram/posts username='HANDLE'` has `data.posts[].caption`, matched
-   by `data.posts[].shortcode`.
+   outliers have it, and say how many of the other posts have it too: a habit of the whole account explains nothing.
+5. **Optional, 10 credits each, ask first**: the opening words of the top outliers, with
+   `scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`. Reels
+   come without a caption:
+   `scripts/call.sh /instagram/posts username='HANDLE'` has `data.posts[].caption`, matched by `data.posts[].shortcode`.
+   An older reel can be several pages on (send `data.next_cursor` as `cursor`, 10 credits each), and some captions are
+   not available at all.
 
 ## Report
 
-- One line: account, posts read, posts dropped and why, dates covered, median.
+- One line: account, posts read, dropped (why) and pinned, dates covered, median.
 - Table, highest score first: Score | Post (linked title or first words) | Views or likes | Date | Length or format.
 - "What they share": 2 to 4 patterns as "5 of 7 outliers, 9 of 71 other posts".
 - "Worth trying": 3 ideas, each tied to one outlier by its link.

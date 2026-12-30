@@ -56,5 +56,7 @@ jq -r --slurpfile used "$work/used.json" '
     one_of: ($g["x-one-of"].names // []),
     params: ([$g.parameters[]? | select(.in == "query") | {key: .name, value: ({required: (.required // false)} + (.schema | {enum, minimum, maximum, maxLength, pattern} | with_entries(select(.value != null))))}] | from_entries)
   } + (if $used[0] | index($path) then {fields: ([$g.responses["200"].content["application/json"].example | paths
-      | map(if type == "number" then "[]" else tostring end) | join(".") | gsub("\\.\\[\\]"; "[]")] | unique)} else {} end)
+      | map(if type == "number" then "[]" else tostring end) | join(".") | gsub("\\.\\[\\]"; "[]")] | unique),
+      # Fields an example does not show, such as one that is only there sometimes, are named in the description.
+      described: ([$g.description // "" | scan("\\b[a-z]+(?:_[a-z]+)+\\b")] | unique)} else {} end)
   | "\($path | tojson): \(tojson)"] | "{\n" + join(",\n") + "\n}"' "$spec" > "$root/tests/spec.json"
