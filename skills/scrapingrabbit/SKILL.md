@@ -99,10 +99,13 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/apple-music/search` | Apple Music Search API | `query`, `type` (optional), `country` (optional), `limit` (optional) | 10 |
 | `/apple-music/track` | Apple Music Track API | `url` | 10 |
 | `/apple/product` | App Store App API | `product_id`, `country` (optional) | 10 |
-| `/apple/reviews` | App Store Reviews API | `product_id` | 10 |
-| `/apple/search` | App Store Search API | `query` | 10 |
+| `/apple/reviews` | App Store Reviews API | `product_id`, `country` (optional), `sort` (optional), `page` (optional) | 10 |
+| `/apple/search` | App Store Search API | `query`, `country` (optional), `num` (optional) | 10 |
 | `/autoscout24/listing` | AutoScout24 Listing API | `url` | 10 |
 | `/autoscout24/search` | AutoScout24 Search API | `make`, `model` (optional), `page` (optional), `sort` (optional), `country` (optional), `fuel` (optional), `gear` (optional), `min_price` (optional), `max_price` (optional), `min_year` (optional), `max_year` (optional), `max_mileage` (optional) | 10 |
+| `/bilibili/popular` | Bilibili Popular Videos API | `page` (optional) | 10 |
+| `/bilibili/search` | Bilibili Video Search API | `query`, `page` (optional) | 10 |
+| `/bilibili/video` | Bilibili Video API | `video` | 10 |
 | `/bluesky/post` | Bluesky Post API | `url` | 10 |
 | `/bluesky/posts` | Bluesky Posts API | `handle`, `cursor` (optional) | 10 |
 | `/bluesky/profile` | Bluesky Profile API | `handle` | 10 |
@@ -113,7 +116,21 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/cosmos/search` | Cosmos Search API | `query`, `cursor` (optional) | 10 |
 | `/cosmos/user-collections` | Cosmos User Collections API | `handle`, `cursor` (optional) | 10 |
 | `/cosmos/user-posts` | Cosmos User Posts API | `handle`, `cursor` (optional) | 10 |
+| `/dailymotion/search` | Dailymotion Video Search API | `query`, `sort` (optional), `page` (optional), `limit` (optional) | 10 |
+| `/dailymotion/user` | Dailymotion Channel API | `username` | 10 |
+| `/dailymotion/video` | Dailymotion Video API | `id` | 10 |
+| `/deezer/album` | Deezer Album API | `id` | 10 |
+| `/deezer/artist` | Deezer Artist API | `id` | 10 |
+| `/deezer/search` | Deezer Search API | `query`, `type` (optional), `limit` (optional), `index` (optional) | 10 |
+| `/deezer/track` | Deezer Track API | `id` | 10 |
 | `/email/verify` | Email Verification API | `email` | 10 |
+| `/facebook/ad-library/ad` | Facebook Ad Library Ad API | `id` | 10 |
+| `/facebook/ad-library/companies` | Facebook Ad Library Advertiser Search API | `query`, `country` (optional) | 10 |
+| `/facebook/ad-library/search` | Facebook Ad Library Search API | `query` or `page_id` (send exactly one), `country` (optional), `active_status` (optional), `ad_type` (optional), `media_type` (optional) | 10 |
+| `/facebook/marketplace/item` | Facebook Marketplace Listing API | `id` | 10 |
+| `/facebook/marketplace/search` | Facebook Marketplace Search API | `query`, `location` (optional), `min_price` (optional), `max_price` (optional), `days_since_listed` (optional), `sort` (optional) | 10 |
+| `/facebook/profile` | Facebook Page Profile API | `username` | 10 |
+| `/facebook/transcript` | Facebook Video Transcript API | `url` or `video_id` (send exactly one), `language` (optional), `format` (optional), `offset` (optional), `max_chars` (optional) | 10 |
 | `/forexfactory/calendar` | Forex Factory Calendar API | `from` (optional), `to` (optional), `currency` (optional), `impact` (optional), `query` (optional), `timezone` (optional) | 10 |
 | `/github/contributions` | GitHub Contributions API | `username` | 10 |
 | `/github/trending` | GitHub Trending Repositories API | `language` (optional), `since` (optional) | 10 |
@@ -121,12 +138,17 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/google/ads-transparency/ad` | Google Ads Transparency Ad API | `advertiser_id`, `creative_id` | 10 |
 | `/google/ads-transparency/ads` | Google Ads Transparency Ads API | `advertiser_id` or `domain` (send at least one), `region` (optional), `format` (optional), `page_token` (optional) | 10 |
 | `/google/ads-transparency/advertisers` | Google Ads Transparency Advertisers API | `query` | 10 |
+| `/google/ai-overview` | Google AI Overview API | `query`, `country` (optional), `language` (optional) | 25 |
 | `/google/autocomplete` | Google Autocomplete API | `query` | 10 |
+| `/google/books` | Google Books Search API | `query`, `page` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/finance` | Google Finance API | `ticker`, `language` (optional) | 20 |
 | `/google/flights` | Google Flights API | `departure_id`, `arrival_id`, `outbound_date`, `return_date` (optional), `adults` (optional), `children` (optional), `infants_in_seat` (optional), `infants_on_lap` (optional), `travel_class` (optional), `stops` (optional), `currency` (optional), `country` (optional), `language` (optional) | 20 |
+| `/google/gemini` | Google Gemini API | `prompt` | 10 |
 | `/google/goto` | Google Link Resolver API | `url` | 10 |
 | `/google/hotels` | Google Hotels API | `query`, `check_in_date`, `check_out_date`, `adults` (optional), `children_ages` (optional), `currency` (optional), `sort` (optional), `min_rating` (optional), `hotel_class` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 20 |
-| `/google/maps` | Google Maps Search API | `query` | 10 |
+| `/google/images` | Google Images API | `query`, `country` (optional), `language` (optional) | 25 |
+| `/google/maps` | Google Maps Search API | `query`, `page` (optional) | 10 |
+| `/google/maps/leads` | Google Maps Leads API | `query`, `num` (optional), `contact_pages` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/maps/photos` | Google Maps Photos API | `data_id` or `url` (send exactly one), `next_page_token` (optional), `language` (optional) | 10 |
 | `/google/maps/place` | Google Maps Place API | `query` or `data_id` or `url` (send exactly one), `country` (optional), `language` (optional) | 10 |
 | `/google/maps/reviews` | Google Maps Reviews API | `data_id` or `url` (send exactly one), `sort` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 10 |
@@ -134,24 +156,46 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/google/patents` | Google Patents Search API | `query`, `page` (optional), `num` (optional), `sort` (optional), `before` (optional), `after` (optional), `inventor` (optional), `assignee` (optional), `country` (optional), `language` (optional), `status` (optional), `type` (optional), `litigation` (optional), `clustered` (optional), `dups` (optional), `scholar` (optional) | 10 |
 | `/google/patents/details` | Google Patent Details API | `patent_id`, `language` (optional) | 10 |
 | `/google/play/app` | Google Play App API | `app_id`, `country` (optional), `language` (optional) | 20 |
+| `/google/play/charts` | Google Play Top Charts API | `chart` (optional), `category` (optional), `country` (optional), `language` (optional), `limit` (optional) | 10 |
 | `/google/play/reviews` | Google Play Reviews API | `app_id`, `sort` (optional), `num` (optional), `rating` (optional), `page_token` (optional), `country` (optional), `language` (optional) | 10 |
 | `/google/play/search` | Google Play Search API | `query`, `num` (optional), `price` (optional), `country` (optional), `language` (optional) | 20 |
 | `/google/scholar/author` | Google Scholar Author API | `author_id`, `results` (optional), `page` (optional), `sort` (optional), `language` (optional) | 10 |
+| `/google/search` | Google Search API | `query`, `page` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/search/light` | Google Search Light API | `query`, `page` (optional), `country` (optional), `language` (optional) | 25 |
+| `/google/shorts` | Google Short Videos API | `query`, `country` (optional), `language` (optional) | 25 |
 | `/google/trends` | Google Trends API | `query` | 10 |
 | `/google/trends/autocomplete` | Google Trends Autocomplete API | `query`, `language` (optional) | 10 |
 | `/homedepot/product` | Home Depot Product API | `id` or `url` (send exactly one) | 10 |
 | `/homedepot/search` | Home Depot Search API | `query`, `page` (optional) | 10 |
 | `/idealista/search` | Idealista Search API | `location` or `url` (send exactly one), `operation` (optional), `page` (optional) | 10 |
+| `/instagram/comments` | Instagram Comments API | `url` or `shortcode` (send exactly one) | 10 |
+| `/instagram/engagement` | Instagram Engagement Rate API | `username`, `reels` (optional) | 10 |
 | `/instagram/explore` | Instagram Explore API | `section` (optional), `cursor` (optional) | 10 |
+| `/instagram/hashtag` | Instagram Hashtag API | `tag`, `limit` (optional) | 10 |
 | `/instagram/highlights` | Instagram Highlights API | `username` | 10 |
+| `/instagram/location` | Instagram Location API | `location_id` | 10 |
+| `/instagram/posts` | Instagram Posts API | `username`, `cursor` (optional) | 10 |
 | `/instagram/profile` | Instagram Profile API | `username` | 10 |
+| `/instagram/profile/embed` | Instagram Profile Embed API | `username` | 10 |
+| `/instagram/profile/id` | Instagram Profile by ID API | `id` | 10 |
+| `/instagram/reels` | Instagram Reels API | `username`, `cursor` (optional) | 10 |
+| `/instagram/reels/trending` | Instagram Trending Reels API | `country` (optional), `cursor` (optional) | 100 |
 | `/instagram/username/check` | Instagram Username Availability API | `username` | 10 |
 | `/investing/economic-calendar` | Investing.com Economic Calendar API | `from` (optional), `to` (optional), `country` (optional), `importance` (optional), `limit` (optional), `cursor` (optional) | 10 |
+| `/kick/channel` | Kick Channel API | `channel` | 10 |
+| `/kick/clip` | Kick Clip API | `clip` | 10 |
+| `/kick/clips` | Kick Clips API | `channel`, `sort` (optional), `time` (optional), `cursor` (optional) | 10 |
+| `/kick/videos` | Kick Past Broadcasts API | `channel` | 10 |
 | `/kleinanzeigen/search` | Kleinanzeigen Search API | `query`, `page` (optional), `sort` (optional), `min_price` (optional), `max_price` (optional), `location_id` (optional) | 10 |
 | `/kwai/post` | Kwai Post API | `url` | 10 |
 | `/kwai/posts` | Kwai Posts API | `username`, `cursor` (optional) | 10 |
 | `/kwai/profile` | Kwai Profile API | `username` | 10 |
+| `/linkedin/ad-library/search` | LinkedIn Ad Library Search API | `keyword` or `company` (send at least one), `country` (optional), `date_option` (optional), `start_date` (optional), `end_date` (optional), `cursor` (optional) | 10 |
+| `/linkedin/company` | LinkedIn Company API | `company` | 10 |
+| `/linkedin/jobs` | LinkedIn Jobs Search API | `keywords` or `location` or `geo_id` or `company_id` (send at least one), `time_posted` (optional), `job_type` (optional), `experience` (optional), `workplace` (optional), `sort` (optional), `page` (optional) | 10 |
+| `/linkedin/profile` | LinkedIn Profile API | `url` | 10 |
+| `/linkedin/search/posts` | LinkedIn Post Search API | `query`, `date` (optional), `page` (optional), `limit` (optional) | 40 |
+| `/linkedin/url` | LinkedIn URL API | `url` | 10 |
 | `/linkinbio` | Link in Bio API | `url` | 10 |
 | `/olx/offer` | OLX Offer API | `id`, `country` (optional) | 10 |
 | `/olx/search` | OLX Search API | `query` or `category_id` (send at least one), `country` (optional), `sort` (optional), `min_price` (optional), `max_price` (optional), `page` (optional) | 10 |
@@ -163,21 +207,35 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/pinterest/topic` | Pinterest Topic API | `url` | 10 |
 | `/pinterest/user-pins` | Pinterest User Pins API | `username`, `cursor` (optional) | 10 |
 | `/rumble/channel` | Rumble Channel API | `url`, `page` (optional) | 10 |
+| `/rumble/comments` | Rumble Comments API | `url` | 10 |
+| `/rumble/search` | Rumble Video Search API | `query`, `sort` (optional), `page` (optional) | 10 |
 | `/rumble/video` | Rumble Video API | `url` | 10 |
 | `/scholar/papers/author` | Researcher Profile API | `id`, `limit` (optional) | 10 |
 | `/scholar/papers/author/search` | Researcher Search API | `query`, `limit` (optional) | 10 |
 | `/scholar/papers/paper` | Research Paper Details API | `id` | 10 |
 | `/scholar/papers/search` | Research Paper Search API | `query`, `limit` (optional), `offset` (optional), `year` (optional), `fields` (optional) | 10 |
+| `/scrape/crawl` | Website Crawler API | `url`, `maxPages` (optional), `depth` (optional), `includePattern` (optional), `excludePattern` (optional), `format` (optional), `schema` (optional), `includeContent` (optional) | 15 |
+| `/scrape/extract` | Web Data Extraction API | `url`, `schema` | 10 |
+| `/scrape/url` | Web Scraping API | `url`, `format` (optional) | 10 |
+| `/search/baidu` | Baidu Search API | `query`, `num` (optional) | 20 |
+| `/search/duckduckgo/news` | DuckDuckGo News API | `query`, `region` (optional), `time` (optional), `page` (optional) | 10 |
+| `/search/duckduckgo/videos` | DuckDuckGo Videos API | `query`, `region` (optional), `time` (optional), `page` (optional) | 10 |
+| `/search/naver` | Naver Search API | `query`, `page` (optional) | 10 |
+| `/search/yahoo` | Yahoo Search API | `query`, `num` (optional) | 10 |
 | `/seo/domain-age` | Domain Age API | `domain` | 10 |
 | `/seo/domain-authority` | Domain Authority API | `domain` | 10 |
 | `/seo/website-traffic` | Website Traffic API | `domain` | 10 |
+| `/shopify/collections` | Shopify Store Collections API | `store`, `page` (optional) | 10 |
+| `/shopify/product` | Shopify Product API | `store` (optional), `handle` (optional), `url` (optional) | 10 |
+| `/shopify/products` | Shopify Store Products API | `store`, `page` (optional), `limit` (optional) | 10 |
 | `/shopify/store` | Shopify Store Details API | `store` | 10 |
 | `/shopify/store/report` | Shopify Store Report API | `store` | 20 |
 | `/similarweb/similar-sites` | Similar Sites API | `domain` | 10 |
 | `/similarweb/website` | SimilarWeb Website Traffic API | `domain` | 10 |
-| `/snapchat/profile` | Snapchat Profile API | `username` | 10 |
+| `/snapchat/profile` | Snapchat Profile API | `username`, `include` (optional) | 10 |
 | `/snapchat/spotlight` | Snapchat Spotlight API | `url` | 10 |
 | `/snapchat/spotlight/comments` | Snapchat Spotlight Comments API | `url` | 10 |
+| `/social-profiles/age-gender` | Age and Gender Detection API | `url` or `image_url` (send exactly one) | 15 |
 | `/social-profiles/emails` | Creator Emails API | `platform`, `handle` | 10 |
 | `/soundcloud/artist` | SoundCloud Artist API | `url` | 10 |
 | `/soundcloud/track` | SoundCloud Track API | `url` | 10 |
@@ -210,8 +268,12 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/tiktok/profile/videos` | TikTok Profile Videos API | `username`, `cursor` (optional) | 10 |
 | `/tiktok/search/suggestions` | TikTok Search Suggestions API | `query` | 10 |
 | `/tiktok/search/users` | TikTok User Search API | `query` | 10 |
+| `/tiktok/search/videos` | TikTok Video Search API | `query`, `country` (optional), `limit` (optional), `cursor` (optional) | 10 |
 | `/tiktok/transcript` | TikTok Transcript API | `url` | 10 |
 | `/tiktok/username/check` | TikTok Username Availability API | `username` | 10 |
+| `/truthsocial/post` | Truth Social Post API | `url` | 10 |
+| `/truthsocial/posts` | Truth Social Posts API | `username`, `max_id` (optional), `include_replies` (optional) | 10 |
+| `/truthsocial/profile` | Truth Social Profile API | `username` | 10 |
 | `/twitch/channel` | Twitch Channel API | `username` | 10 |
 | `/twitch/clip` | Twitch Clip API | `url` | 10 |
 | `/twitch/schedule` | Twitch Schedule API | `username` | 10 |
@@ -227,10 +289,14 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/walmart/product` | Walmart Product API | `url` | 10 |
 | `/walmart/reviews` | Walmart Reviews API | `url` | 10 |
 | `/walmart/search` | Walmart Product Search API | `query` | 10 |
+| `/wayback/captures` | Wayback Machine Captures API | `url`, `from` (optional), `to` (optional), `limit` (optional), `collapse` (optional) | 10 |
+| `/wayback/snapshot` | Wayback Machine Snapshot API | `url`, `timestamp` (optional) | 10 |
 | `/weibo/comments` | Weibo Comments API | `id`, `cursor` (optional) | 10 |
 | `/weibo/post` | Weibo Post API | `id` | 10 |
 | `/weibo/profile` | Weibo Profile API | `uid` or `screen_name` (send at least one) | 10 |
 | `/weibo/trending` | Weibo Trending API |  | 10 |
+| `/wikipedia/article` | Wikipedia Article API | `title` or `url` (send exactly one), `lang` (optional), `full_text` (optional) | 10 |
+| `/wikipedia/search` | Wikipedia Search API | `query`, `lang` (optional), `limit` (optional) | 10 |
 | `/yahoo-finance/chart` | Yahoo Finance Chart API | `symbol`, `range` (optional), `interval` (optional) | 10 |
 | `/yahoo-finance/quote` | Yahoo Finance Quote API | `symbols` | 10 |
 | `/yahoo-finance/search` | Yahoo Finance Search API | `query` | 10 |
@@ -253,9 +319,9 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/youtube/search` | YouTube Search API | `query` or `continuation` (send at least one), `type` (optional), `limit` (optional), `sp` (optional), `country` (optional), `language` (optional) | 10 |
 | `/youtube/search/suggestions` | YouTube Search Suggestions API | `query`, `country` (optional), `language` (optional) | 10 |
 | `/youtube/shorts/trending` | YouTube Trending Shorts API | `limit` (optional), `continuation` (optional) | 10 |
-| `/youtube/transcript` | YouTube Transcript API | `url` | 10 |
+| `/youtube/transcript` | YouTube Transcript API | `url`, `language` (optional), `format` (optional), `offset` (optional), `max_chars` (optional) | 10 |
 | `/youtube/transcript/languages` | YouTube Transcript Languages API | `url` | 10 |
-| `/youtube/video` | YouTube Tags API | `url` | 10 |
+| `/youtube/video` | YouTube Tags API | `url`, `include` (optional) | 10 |
 | `/youtube/video/dislikes` | YouTube Dislikes API | `url` | 10 |
 | `/youtube/video/sponsors` | YouTube Video Sponsors API | `url` | 10 |
 
