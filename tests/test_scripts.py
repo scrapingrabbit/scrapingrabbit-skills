@@ -225,7 +225,7 @@ def cost_tables(text):
 ROW_ENDPOINTS = {
     "app-review-mining": {"Google Play": "/google/play/reviews", "App Store": "/apple/reviews"},
     "breakout-posts": {"YouTube": "/youtube/channel/videos", "TikTok": "/tiktok/profile/videos", "Instagram": "/instagram/reels",
-                       "Bluesky": "/bluesky/posts", "Threads": "/threads/posts"},
+                       "Pinterest": "/pinterest/user-pins", "Bluesky": "/bluesky/posts", "Threads": "/threads/posts"},
     "comment-insights": {"YouTube": "/youtube/comments", "TikTok": "/tiktok/comments", "Instagram": "/instagram/comments"},
     "competitor-ads-report": {"Meta": "/facebook/ad-library/search", "Google": "/google/ads-transparency/ads",
                               "LinkedIn": "/linkedin/ad-library/search", "TikTok": "/tiktok/ads/search"},

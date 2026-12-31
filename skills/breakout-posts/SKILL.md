@@ -1,6 +1,6 @@
 ---
 name: breakout-posts
-description: Finds the posts of one account that did far better than its usual ones (at least 3 times the account's own median) on YouTube, TikTok, Instagram, Threads or Bluesky, and says what they share. Use when the user asks which videos or posts of a creator, competitor or their own account stood out, overperformed or went viral, or wants content ideas proven on a given account. Instagram gives plays and likes of reels, but no dates, and not every caption. Needs a ScrapingRabbit API key; a normal run costs 30 credits, for Instagram 100 (a new account gets 1,000 free).
+description: Finds the posts of one account that did far better than its usual ones (at least 3 times the account's own median) on YouTube, TikTok, Instagram, Pinterest, Threads or Bluesky, and says what they share. Use when the user asks which videos or posts of a creator, competitor or their own account stood out, overperformed or went viral, or wants content ideas proven on a given account. Instagram gives plays and likes of reels, but no dates, and not every caption. Needs a ScrapingRabbit API key; a normal run costs 30 credits, for Instagram 100 (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
@@ -32,6 +32,7 @@ Other platforms, for about the same number of posts:
 | `/tiktok/profile/videos` (15 a page) | 4 | 10 | 40 |
 | `/instagram/reels` (12 a page) | 5 | 10 | 50 |
 | `/instagram/posts` (12 a page, the captions of the reels) | 5 | 10 | 50 |
+| `/pinterest/user-pins` (25 a page) | 4 | 10 | 40 |
 | `/bluesky/posts` (50 a page) | 2 | 10 | 20 |
 | `/threads/posts` (15 to 25 posts, no next page) | 1 | 10 | 10 |
 
@@ -46,20 +47,20 @@ Before the first paid call:
 ## Steps
 
 1. **Read the posts**, newest first, page by page.
-
    ```bash
    scripts/call.sh /youtube/channel/videos channel_id='@HANDLE' tab='videos'
    scripts/call.sh /tiktok/profile/videos username='HANDLE'
    scripts/call.sh /instagram/reels username='HANDLE'
+   scripts/call.sh /pinterest/user-pins username='HANDLE'
    scripts/call.sh /bluesky/posts handle='HANDLE'
    scripts/call.sh /threads/posts username='HANDLE'
    ```
-
    | Platform | Number to compare | Link | Date | Next page |
    | --- | --- | --- | --- | --- |
    | YouTube | `data.videos[].views`, text like "56M" | `data.videos[].link` | `data.videos[].published_time`, like "3w ago" | send `data.continuation_token` as `continuation` |
    | TikTok | `data.videos[].stats.views` | `data.videos[].link` | `data.videos[].created_at` | send `data.next_cursor` as `cursor` |
    | Instagram | `data.reels[].plays` | `data.reels[].url` | none | send `data.next_cursor` as `cursor` |
+   | Pinterest | `data.pins[].saves` | `data.pins[].url` | `data.pins[].created_at` | send `data.cursor` as `cursor` |
    | Bluesky | `data.posts[].likes` | `data.posts[].url` | `data.posts[].created_at` | send `data.cursor` as `cursor` |
    | Threads | `data.posts[].like_count` | `data.posts[].url` | `data.posts[].created_at` | none |
 
@@ -74,20 +75,20 @@ Before the first paid call:
    one decimal. **Outlier = score of 3 or more.** A younger post can be one too, marked "still growing". Posts without a
    date, such as reels, all count and get no such mark. Fewer than 10 posts in the median: no scores, only the list.
    **Fewer than 3 outliers**: also list the posts at 2 or more, as "well above usual". None there: show the top 3.
+   **A median below 10**, common for saves of pins: call nothing below 20 an outlier, as 9 against 3 is chance.
    Compare the medians of the newer and the older half too. If they differ by a quarter or more, say so: then a score
    partly shows that the whole account grew or shrank.
 4. **Look for what the listed posts share**: subject, title form, length, format. TikTok text is in
-   `data.videos[].description`, YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Reels need
+   `data.videos[].description`, that of pins in `data.pins[].title` and `data.pins[].description`, YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Reels need
    `scripts/call.sh /instagram/posts username='HANDLE'`: `data.posts[].caption`, matched by `data.posts[].shortcode`,
    next page as for reels, 5 pages at most: an account with many photo posts needs more, so ask first. Say how many captions were missing. Name a pattern only when at least 3 listed posts have it,
    and say how many of the other posts have it too: a habit of the whole account explains nothing.
-5. **Optional, 10 credits each, ask first**: the opening words of the top posts, with
-   `scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`.
+5. **Optional, 10 credits each, ask first**: the top posts' opening words: `scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`.
 
 ## Report
 
 - One line: account, posts read, dropped (why) and pinned, dates covered, median.
-- Table, highest score first: Score | Post (linked title or first words) | Views or likes | Date | Length or format.
+- Table, highest score first: Score | Post (linked title or first words) | Views, likes or saves | Date | Length or format.
 - "What they share": 2 to 4 patterns as "5 of the 7 listed, 9 of the 71 other posts".
 - "Worth trying": 3 ideas, each tied to one listed post by its link.
 
@@ -116,5 +117,4 @@ the posts you have and say how many that is. Views show reach, not sales or qual
 ## Example prompts
 
 - "Which videos of @mkbhd did far better than usual?"
-- "Find the breakout TikToks of @duolingo and tell me what they have in common."
-- "Which of our last 60 reels beat our normal numbers?"
+- "Which of our last 100 pins were saved far more than usual?"
