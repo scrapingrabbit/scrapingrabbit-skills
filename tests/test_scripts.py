@@ -265,6 +265,14 @@ class SkillTextTests(unittest.TestCase):
                     self.assertEqual(read("skills", name, "scripts", script), read("skills", "scrapingrabbit", "scripts", script))
                     self.assertTrue(os.access(os.path.join(SKILLS, name, "scripts", script), os.X_OK))
 
+    def test_breakout_posts_reads_saves_of_pins_and_does_not_call_chance_a_success(self):
+        text = read("skills", "breakout-posts", "SKILL.md")
+        self.assertRegex(text, r"\| Pinterest \| `data\.pins\[\]\.saves` \|")
+        self.assertIn("`/pinterest/user-pins` (25 a page)", text)
+        self.assertRegex(text, r"\*\*A median below 10\*\*[^\n]*a count below 20 goes in neither group")
+        self.assertIn("Median 0: no scores", text)
+        self.assertIn("A short page is\n   not the last one", text)
+
     def test_every_path_exists_and_is_allowed(self):
         self.assertEqual(read("skills", "scrapingrabbit", "scripts", "endpoints.txt").split(), sorted(self.spec))
         for name, text in self.each():
