@@ -374,6 +374,15 @@ def badly_quoted(code):
     return '"' in rest or "$" in rest or re.search(bare, rest) is not None
 
 
+class PluginTests(unittest.TestCase):
+    def test_the_plugin_and_its_marketplace_fit_together(self):
+        plugin, market = (json.loads(read(".claude-plugin", name)) for name in ("plugin.json", "marketplace.json"))
+        self.assertEqual([(p["name"], p["source"]) for p in market["plugins"]], [(plugin["name"], "./")])
+        self.assertTrue(os.path.samefile(os.path.join(ROOT, plugin["skills"]), SKILLS))
+        # The repository's name is the address in the install line.
+        self.assertIn(f"/plugin install {plugin['name']} --marketplace " + plugin["repository"].split("github.com/")[1], read("README.md"))
+
+
 class QuotingTests(unittest.TestCase):
     def test_every_value_in_an_example_is_in_single_quotes(self):
         for folder, _, files in os.walk(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")):
