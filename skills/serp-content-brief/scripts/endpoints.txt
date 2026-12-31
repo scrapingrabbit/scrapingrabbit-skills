@@ -1,0 +1,5 @@
+/account/credits
+/google/autocomplete
+/google/goto
+/google/search
+/scrape/url

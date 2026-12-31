@@ -1,0 +1,7 @@
+/account/credits
+/apple/product
+/apple/reviews
+/apple/search
+/google/play/app
+/google/play/reviews
+/google/play/search

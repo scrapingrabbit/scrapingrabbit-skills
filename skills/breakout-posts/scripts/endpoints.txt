@@ -1,0 +1,9 @@
+/account/credits
+/bluesky/posts
+/instagram/posts
+/instagram/reels
+/threads/posts
+/tiktok/profile/videos
+/tiktok/transcript
+/youtube/channel/videos
+/youtube/transcript

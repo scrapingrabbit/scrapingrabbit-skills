@@ -1,0 +1,6 @@
+/account/credits
+/instagram/comments
+/tiktok/comments
+/tiktok/search/videos
+/youtube/comments
+/youtube/search

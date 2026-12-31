@@ -1,0 +1,6 @@
+/account/credits
+/facebook/ad-library/companies
+/facebook/ad-library/search
+/google/ads-transparency/ads
+/linkedin/ad-library/search
+/tiktok/ads/search
