@@ -72,20 +72,20 @@ Before the first paid call:
    | Google Play | `data.reviews[].text` | `data.reviews[].rating` | `data.reviews[].date` | `data.reviews[].app_version`, `data.reviews[].likes`, `data.reviews[].developer_reply`, `data.reviews[].link` |
    | App Store | `data.reviews[].attributes.title`, `data.reviews[].attributes.review` | `data.reviews[].attributes.rating` | `data.reviews[].attributes.date` | none |
 
-4. **Clean**: drop repeats by `data.reviews[].id` and reviews without a reason ("bad app"; "it crashes" is one). Count
-   both. Other languages count too. In a review its writer has updated, the newest part counts.
+4. **Clean**: drop repeats by `data.reviews[].id` and reviews that name no problem and no wish ("bad app", "love it";
+   but "it crashes" names one). Count both. Keep other languages. If the writer added an update, label what that says.
 5. **Label.** Each review gets one main complaint, the first specific one it names, and, if there is one, a wish ("add an
-   export"). Themes in plain words; "Buggy, no details" is its own. The rest is "Other". Check 60 labels a second time.
+   export"). Themes in plain words; "Another fault, or just buggy" takes faults too rare for a theme, "Other" the rest. Label 60 random reviews again without looking at the first labels, and report how many match.
 6. **Count.** A theme needs at least 3 reviews. Count each store by itself, with its own share: reviews in the theme / 1
-   to 3 star reviews with a reason in that store. Blame a version only if its share is higher than in all reviews read.
+   to 3 star reviews with a reason in that store. Google Play: name the versions crashes are reported in most, each with its share of all reviews from the same weeks; this does not show which version is to blame.
 
 ## Report
 
 - One line: app, country, rating and number of ratings per store, reviews read and dropped.
-- Per store and star level: reviews read, first and last date. Compare levels only in the days all of them cover.
+- Per store and star level: reviews read, first and last date. Say that the levels are not weighted by how often each occurs; compare them only over the days all of them cover.
 - Complaints, "Other" last: Theme | Google Play (reviews, share) | App Store (reviews, share) | Last seen | Quote | Link.
 - Wishes: Feature asked for | Reviews | Quote | Link.
-- "First things to fix" (own app), "Where to be better" (competitor) or "What stands out": up to 3 points, each with its theme.
+- "First things to fix" (own app), "Where to be better" (competitor) or "What stands out" (neither): up to 3 points, each with its theme.
 
 Google Play reviews have their own link. App Store reviews do not: link the app page and give the review's title and
 date. Leave out a title or quote that holds a person's name.
