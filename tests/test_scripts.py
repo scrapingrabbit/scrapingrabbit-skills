@@ -46,7 +46,9 @@ if isinstance(answer, list):  # one answer per call to this address, in order; N
         answer = answer[sum(url in json.loads(line)["args"] for line in log) - 1]
 if answer is None:
     sys.exit("curl: (6) Could not resolve host")
-print(answer, end="")
+sys.stdout.buffer.write(answer.encode("utf-8", "surrogateescape"))
+sys.stdout.flush()
+sys.exit(int(os.environ.get("CURL_EXIT", "0")))
 """
 
 # Stands in for every other program setup.sh runs: records its arguments (which any user of the machine can read in the
@@ -80,13 +82,16 @@ class ScriptCase(unittest.TestCase):
         self.bin = os.path.join(self.home, "bin")
         os.mkdir(self.bin)
         os.symlink(os.path.join(self.fakes, "curl"), os.path.join(self.bin, "curl"))
-        self.log = os.path.join(self.bin, "curl.log")
+        records = tempfile.mkdtemp()  # the fakes' own notes, outside the home folder that is searched for the key
+        self.addCleanup(shutil.rmtree, records)
+        self.log = os.path.join(records, "curl.log")
+        self.tool_log = os.path.join(records, "tools.log")
         self.key_file = os.path.join(self.home, ".config", "scrapingrabbit", "api_key")
 
     def run_script(self, name, *args, stdin="", real_curl=False, **env):
         path = os.environ["PATH"] if real_curl else self.bin + os.pathsep + os.environ["PATH"]
-        base = {"PATH": path, "HOME": self.home, "CURL_LOG": self.log}
-        return subprocess.run(["bash", os.path.join(SCRIPTS, name), *args], input=stdin, text=True, capture_output=True, env={**base, **env}, timeout=30)
+        env = {k: v for k, v in {"PATH": path, "HOME": self.home, "CURL_LOG": self.log, **env}.items() if v is not None}
+        return subprocess.run(["bash", os.path.join(SCRIPTS, name), *args], input=stdin, text=True, capture_output=True, env=env, timeout=30)
 
     def calls(self):
         if not os.path.exists(self.log):
@@ -103,6 +108,7 @@ class ScriptCase(unittest.TestCase):
             self.assertEqual(args[0], "-q", "-q must come first or curl still reads ~/.curlrc")
             self.assertEqual(args[args.index("--proto") + 1], "=https")
             self.assertFalse({"-L", "--location", "--location-trusted"} & set(args))
+            self.assertLessEqual(int(args[args.index("--max-time") + 1]), 90)
             self.assertTrue(next(a for a in args if a.startswith("http")).startswith(API + "/"))
 
     def curlrc_thief(self):
@@ -169,10 +175,40 @@ class ScriptTests(ScriptCase):
         os.makedirs(os.path.dirname(self.key_file))
         with open(self.key_file, "w") as f:
             f.write(KEY + "\n")
-        self.assertEqual(self.run_script("call.sh", "/account/credits", SCRAPINGRABBIT_API_KEY="").returncode, 0)
-        call = self.calls()[0]
-        self.assertEqual(call["stdin"], f"x-api-key: {KEY}\n")
-        self.assertNotIn(KEY, json.dumps(call["env"]))
+        for env in ({}, {"key": "x"}, {"SHELLOPTS": "allexport"}, {"SHELLOPTS": "xtrace"}):  # what the user's own shell may export
+            result = self.run_script("call.sh", "/account/credits", SCRAPINGRABBIT_API_KEY="", **env)
+            self.assertEqual(result.returncode, 0)
+            call = self.calls()[-1]
+            self.assertEqual(call["stdin"], f"x-api-key: {KEY}\n")
+            self.assertNotIn(KEY, json.dumps(call["env"]) + result.stdout + result.stderr, env)
+
+    def test_the_key_variable_is_enough_without_a_home_folder(self):
+        self.assertEqual(self.run_script("call.sh", "/account/credits", HOME=None, SCRAPINGRABBIT_API_KEY=KEY).returncode, 0)
+        self.assertEqual(self.calls()[0]["stdin"], f"x-api-key: {KEY}\n")
+        result = self.run_script("call.sh", "/account/credits", HOME=None)
+        self.assertEqual((result.returncode, len(self.calls())), (2, 1))
+        self.assertIn("No API key yet", result.stderr)
+
+    def test_a_folder_in_place_of_the_key_file_is_no_key(self):
+        os.makedirs(self.key_file)
+        result = self.run_script("call.sh", "/account/credits")
+        self.assertEqual((result.returncode, self.calls()), (2, []))
+        self.assertRegex(result.stderr, r"\ANo API key yet")
+
+    def test_a_refused_key_says_what_the_user_has_to_do(self):
+        refused = {"CURL_ANSWERS": json.dumps({"/account/credits": fail("INVALID_API_KEY")}), "CURL_EXIT": "22"}
+        by_variable = self.run_script("call.sh", "/account/credits", SCRAPINGRABBIT_API_KEY=KEY, **refused)
+        self.assertIn("SCRAPINGRABBIT_API_KEY", by_variable.stderr)
+        self.assertNotIn("setup.sh", by_variable.stderr)  # the variable would still win over the file it saves
+        os.makedirs(os.path.dirname(self.key_file))
+        with open(self.key_file, "w") as f:
+            f.write(KEY + "\n")
+        by_file = self.run_script("call.sh", "/account/credits", **refused)
+        self.assertIn(os.path.join(SCRIPTS, "setup.sh"), by_file.stderr)
+        for result in (by_variable, by_file):
+            self.assertEqual((result.returncode, json.loads(result.stdout)["code"]), (22, "INVALID_API_KEY"))
+        other = self.run_script("call.sh", "/account/credits", CURL_ANSWERS=json.dumps({"/account/credits": fail("PAYMENT_REQUIRED")}), CURL_EXIT="22")
+        self.assertEqual((other.returncode, other.stderr), (22, ""))
 
     def test_without_a_key_nothing_is_called_and_the_setup_command_is_shown(self):
         folder = os.path.join(self.home, ".claude", "plugins", "cache", "my market", "workflows", "1.0", "skills", "scrapingrabbit", "scripts")
@@ -205,24 +241,26 @@ ASK_KEY, ASK_EMAIL, ASK_CODE = "Paste your API key", "Email address: ", "6-digit
 class SetupTests(ScriptCase):
     def setUp(self):
         super().setUp()
-        self.tool_log = os.path.join(self.bin, "tools.log")
+        os.mkdir(os.path.join(self.home, "tmp"))
         for tool in ("sed", "tr", "mktemp", "mv", "mkdir", "chmod", "dirname", "stty", "cat", "rm", "grep"):
             os.symlink(os.path.join(self.fakes, "shim"), os.path.join(self.bin, tool))
 
-    def setup(self, *steps, answers=None, real_curl=False, closed_input=False, **env):
-        """Runs setup.sh in a pseudo-terminal. Each step is (text to wait for, what the user types then).
+    def setup(self, *steps, answers=None, real_curl=False, closed_input=False, command=None, **env):
+        """Runs setup.sh in a pseudo-terminal. Each step is (text to wait for, what the user types then or a signal to send).
         Returns the exit status and everything the terminal showed."""
         if real_curl:
             os.remove(os.path.join(self.bin, "curl"))
         env = {"PATH": self.bin + os.pathsep + os.environ["PATH"], "HOME": self.home, "CURL_LOG": self.log, "TOOL_LOG": self.tool_log,
-               "CURL_ANSWERS": json.dumps({"/account/credits": BALANCE, **(answers or {})}), **env}
+               "TMPDIR": os.path.join(self.home, "tmp"), "CURL_ANSWERS": json.dumps({"/account/credits": BALANCE, **(answers or {})}), **env}
+        env = {k: v for k, v in env.items() if v is not None}
         pid, terminal = pty.fork()
         if pid == 0:
             try:
                 signal.signal(signal.SIGINT, signal.SIG_DFL)  # ignored when the tests run in the background, and bash could not trap it
                 if closed_input:
                     os.dup2(os.open(os.devnull, os.O_RDONLY), 0)
-                os.execvpe("bash", ["bash", os.path.join(SCRIPTS, "setup.sh")], env)
+                os.chdir(self.home)
+                os.execvpe("bash", command or ["bash", os.path.join(SCRIPTS, "setup.sh")], env)
             finally:
                 os._exit(127)
         shown, seen, steps, status, deadline = "", 0, list(steps), None, time.time() + 10
@@ -237,7 +275,10 @@ class SetupTests(ScriptCase):
                 wait_for, typed = steps.pop(0)
                 seen = shown.index(wait_for, seen) + len(wait_for)
                 time.sleep(0.1)  # `read -s` turns the echo off just after the question is shown
-                os.write(terminal, typed.encode() if isinstance(typed, str) else typed)
+                if isinstance(typed, signal.Signals):
+                    os.kill(pid, typed)
+                else:
+                    os.write(terminal, typed.encode() if isinstance(typed, str) else typed)
             elif status is not None:
                 break
             if status is None:
@@ -259,26 +300,30 @@ class SetupTests(ScriptCase):
         return status, shown
 
     def check_no_secret_leaked(self, shown):
-        """The key is in no output, no argument, no environment and no file others can read. Nor is the emailed code
-        in an argument. curl.log and tools.log are the tests' own records."""
+        """The key is in no output, no argument, no environment and no file but the key file, which only the user can
+        read. The emailed code and the address are in no argument and no environment."""
         tools = ""
         if os.path.exists(self.tool_log):
             with open(self.tool_log) as f:
                 tools = f.read()
         arguments = tools + json.dumps([[call["args"], {k: v for k, v in call["env"].items() if k not in ("CURL_ANSWERS", "SCRAPINGRABBIT_API_KEY")}] for call in self.calls()])
-        for secret in (KEY, "123456", "o'dd"):
+        for secret in (KEY, "123456", "ann@example.com", "o'dd"):
             self.assertNotIn(secret, arguments)
         self.assertNotIn(KEY, shown)
         self.assertNotRegex(tools, r"\n-rw-(?!------)", "a file was moved into place that others can read")
-        for folder, _, files in os.walk(os.path.join(self.home, ".config")):
-            for name in files:
-                self.assertEqual(name, "api_key", "a file was left behind")
-                self.assertEqual(stat.S_IMODE(os.stat(os.path.join(folder, name)).st_mode), 0o600)
+        for folder, _, files in os.walk(self.home):
+            for path in [os.path.join(folder, name) for name in files if folder != self.bin]:
+                with open(path, "rb") as f:
+                    if path == self.key_file:
+                        self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), 0o600)
+                    else:
+                        self.assertNotIn(KEY.encode(), f.read(), path)
+                        self.assertNotIn(".config", path, "a file was left behind")
         if self.calls():
             self.check_curl_options()
 
     def saved(self):
-        if not os.path.exists(self.key_file):
+        if not os.path.isfile(self.key_file):
             return None
         with open(self.key_file) as f:
             return f.read()
@@ -310,7 +355,7 @@ class SetupTests(ScriptCase):
         self.assertEqual(status, 0, shown)
         self.assertEqual(self.bodies("/signup"), [{"email": email}])
         self.assertEqual(self.bodies("/signup/verify"), [{"email": email, "otp": "123456"}])
-        self.assertFalse(os.path.exists("ran"))
+        self.assertFalse(os.path.exists(os.path.join(self.home, "ran")))
 
     def test_a_byte_that_is_no_text_does_not_lose_the_rest_of_the_email(self):
         self.setup((ASK_KEY, "\n"), (ASK_EMAIL, b"ann\xff@example.com\n"), answers={"/signup": fail("INVALID_EMAIL")}, LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8")
@@ -415,10 +460,9 @@ class SetupTests(ScriptCase):
                 status, shown = self.setup(*steps[:count], (question, b"\x03"), answers={"/signup/verify": fail("CODE_EXPIRED")})
                 self.assertEqual((status, self.saved()), (130, None), shown)
                 self.assertIn("Nothing was saved", shown)
-                self.assertFalse(os.path.exists(os.path.dirname(self.key_file)))
 
     def test_ctrl_c_or_an_error_while_saving_leaves_no_half_file(self):
-        for tool in ("mktemp", "mv"):
+        for tool in ("mkdir", "mktemp", "mv"):
             with self.subTest(interrupted_at=tool):
                 status, shown = self.setup((ASK_KEY, KEY + "\n"), INTERRUPT_AT=tool)
                 self.assertEqual((status, self.saved()), (0, KEY + "\n"), shown)
@@ -426,6 +470,75 @@ class SetupTests(ScriptCase):
         status, shown = self.setup((ASK_KEY, KEY + "\n"), FAIL_TOOL="mv")
         self.assertEqual((status, os.listdir(os.path.dirname(self.key_file))), (1, []), shown)
         self.assertIn("Nothing was saved", shown)
+
+    def test_other_signals_end_it_too(self):
+        os.makedirs(os.path.dirname(self.key_file))
+        with open(self.key_file, "w") as f:
+            f.write("old")
+        os.chmod(self.key_file, 0o600)
+        for typed in (signal.SIGTERM, signal.SIGHUP, b"ab\x1c"):  # the last one is Ctrl-\\
+            with self.subTest(typed=typed):
+                status, shown = self.setup((ASK_KEY, typed))
+                self.assertEqual((status, self.saved()), (130, "old"), shown)
+                self.assertIn("Nothing was saved", shown)
+
+    def test_ctrl_z_does_not_open_the_hidden_question(self):
+        # In a shell with job control. Coming back with `fg` would show what is typed.
+        shell = {"command": ["bash", "--norc", "--noprofile", "-i"], "PS1": "ready> ", "TERM": "dumb"}
+        status, shown = self.setup(("ready> ", f"bash {shlex.quote(os.path.join(SCRIPTS, 'setup.sh'))}\n"), (ASK_KEY, b"\x1a"), ("", KEY + "\n"), ("ready> ", "exit\n"), **shell)
+        self.assertEqual((status, self.saved()), (0, KEY + "\n"), shown)
+
+    def test_variables_the_users_shell_exports_do_not_pass_secrets_on(self):
+        names = {name: "x" for name in ("answer", "email", "code", "key", "response", "balance", "text", "new_file")}
+        for env in (names, {"SHELLOPTS": "allexport"}, {"SHELLOPTS": "xtrace"}):
+            with self.subTest(env=env):  # check_no_secret_leaked looks at what curl got
+                status, shown = self.setup((ASK_KEY, "\n"), (ASK_EMAIL, "ann@example.com\n"), (ASK_CODE, "123456\n"), answers={"/signup/verify": NEW_KEY}, **env)
+                self.assertEqual((status, self.saved()), (0, KEY + "\n"), shown)
+                os.remove(self.log)
+
+    def test_without_a_home_folder_it_says_so(self):
+        for home in (None, ""):
+            status, shown = self.setup(HOME=home)
+            self.assertEqual((status, self.calls()), (2, []), shown)
+            self.assertRegex(shown, r"\AHOME is not set[^\n]*\n\Z")
+
+    def test_no_code_is_sent_when_the_key_could_not_be_saved(self):
+        new, pasted = [(ASK_KEY, "\n")], [(ASK_KEY, KEY + "\n")]
+        for steps in (new, pasted):
+            for tool in ("mkdir", "mktemp"):
+                status, shown = self.setup(*steps, FAIL_TOOL=tool)
+                self.assertEqual((status, self.calls()), (1, []), shown)
+                self.assertIn("Could not write", shown)
+        os.makedirs(self.key_file)
+        for steps in (new, pasted):
+            status, shown = self.setup(*steps)
+            self.assertEqual((status, self.calls(), os.listdir(self.key_file)), (1, [], []), shown)
+            self.assertIn("is a folder", shown)
+
+    def test_a_new_account_whose_key_could_not_be_checked_can_be_set_up_again(self):
+        new = [(ASK_KEY, "\n"), (ASK_EMAIL, "ann@example.com\n"), (ASK_CODE, "123456\n")]
+        for answer in (fail("INTERNAL_ERROR"), [None]):
+            for steps, again in ((new, True), ([(ASK_KEY, KEY + "\n")], False)):
+                status, shown = self.setup(*steps, answers={"/signup/verify": NEW_KEY, "/account/credits": answer})
+                self.assertEqual((status, self.saved()), (1, None), shown)
+                self.assertEqual("the same address" in shown, again, shown)
+                os.remove(self.log)
+
+    def test_credits_on_hold_without_a_key_end_it(self):
+        status, shown = self.setup((ASK_KEY, "\n"), (ASK_EMAIL, "ann@example.com\n"), (ASK_CODE, "123456\n"),
+                                   answers={"/signup/verify": '{"success":true,"credits_held":true,"message":"Held."}'})
+        self.assertEqual((status, self.saved(), len(self.bodies("/signup/verify"))), (1, None, 1), shown)
+
+    def test_control_characters_in_a_server_message_do_not_reach_the_terminal(self):
+        status, shown = self.setup((ASK_KEY, "\n"), (ASK_EMAIL, "ann@example.com\n"), answers={"/signup": '{"success":false,"message":"a\x1b]0;b\x07\x1b[31mred\x7f."}'})
+        self.assertEqual(status, 1)
+        self.assertIn("a ]0;b  [31mred .", shown)
+
+    def test_a_byte_that_is_no_text_in_an_answer_hides_nothing(self):
+        status, shown = self.setup((ASK_KEY, "\n"), (ASK_EMAIL, "ann@example.com\n"), (ASK_CODE, "123456\n"), LANG="en_US.UTF-8", LC_ALL="en_US.UTF-8",
+                                   answers={"/signup/verify": '{"success":true,"x":"\udcff","api_key":"%s"}' % KEY, "/account/credits": '{"success":true,"x":"\udcff","data":{"credits":7}}'})
+        self.assertEqual((status, self.saved()), (0, KEY + "\n"), shown)
+        self.assertIn("7 credits", shown)
 
     def test_ctrl_d_stops_it(self):
         status, shown = self.setup((ASK_KEY, b"\x04"))
@@ -618,17 +731,33 @@ class SkillTextTests(unittest.TestCase):
 
 
 # Words that have the assistant ask for, or the user give, the email address of the account, the code or the key.
-ASKS = (r"\b(?:ask|asks|asking|tell|give|gives|send|sends|paste|pastes|type|types|share|enter|reply)\b"
-        r"(?: (?:me|us|it|you|the user|the agent|the assistant|them|to|for|with|here|in the chat|again|paste|send|share))*"
-        r" (?:your|their|an|a|the|the user's)(?: (?:own|new|emailed|ScrapingRabbit|6-digit|API))*"
-        r" (?:email|email address|code|key|API key)\b(?! \w+ (?:account|page))")
+ASKS = (r"(?:\b(?:ask|asks|asking|tell|give|gives|send|sends|paste|pastes|type|types|share|enter|reply|drop|put|provide|submit|write|say|request|get|let|which|what is|what's)\b"
+        r"(?:\W+\w+){0,7}?\W+(?:your|their|the user's|the|an|a|my)(?: (?:own|new|emailed|ScrapingRabbit|6-digit|API|account's))*"
+        r" (?:e-?mail|e-?mail address|(?:sign-?up |verification )?code|key|password)\b(?! \w+ (?:account|page))|\b(?:which|what) (?:e-?mail(?: address)?|code|key)\b)")
 FORBIDDEN = r"\b(?:never|not|don't) "  # only right before the request: "if there is no key, ask for ..." is a request
+
+
+def sentences(text):
+    return re.split(r"(?<=[.:?!])\s+|\n\s*\n", re.sub(r"\s*\n(?:\s*>)?\s*(?=\S)", " ", text))
 
 
 def chat_requests(text):
     """The sentences that ask for the email address, the code or the key, and neither forbid it nor name the terminal."""
-    sentences = re.split(r"(?<=[.:?!])\s+|\n\s*\n", re.sub(r"\s*\n(?:\s*>)?\s*(?=\S)", " ", text))
-    return [s for s in sentences if re.search(ASKS, re.sub(FORBIDDEN + ASKS, "", s, flags=re.I), re.I) and not re.search(r"\bterminal\b", s)]
+    return [s for s in sentences(text) if re.search(ASKS, re.sub(FORBIDDEN + ASKS, "", s, flags=re.I), re.I) and not re.search(r"\bterminal\b", s)]
+
+
+# No pattern sees every way to ask. So these are all the sentences of the Setup section that may speak of an email address,
+# a code or a key. A new one belongs here only if it has nobody give one of them in the chat.
+SETUP_SENTENCES = """
+If it prints a balance, the key is set up:
+If there is no key, `call.sh` prints the command that sets one up.
+"To fetch this I need an API key for ScrapingRabbit, a service that returns public web data.
+It takes a key you already have, or creates a free account by email.
+If a later answer has the code `INVALID_API_KEY`, the key is wrong or revoked.
+the user creates a key at https://scrapingrabbit.com/dashboard/keys and sets it as `SCRAPINGRABBIT_API_KEY` in the settings of that environment.
+**Never ask for the email address, the code or the key in the chat.** If the user pastes one anyway, do not use it:
+A pasted key should be revoked on the same page and replaced by a new one.
+""".strip().split("\n")
 
 
 class SetupTextTests(unittest.TestCase):
@@ -644,6 +773,10 @@ class SetupTextTests(unittest.TestCase):
                 self.assertEqual(chat_requests(text), [])
                 self.assertNotRegex(text, r"save_key|request_code|the_user_email|123456")
 
+    def test_the_setup_section_speaks_of_the_email_the_code_and_the_key_only_in_known_sentences(self):
+        section = read("SKILL.template.md").split("\n## Setup\n")[1].split("## Make a call")[0]
+        self.assertEqual([s.strip() for s in sentences(section) if re.search(r"\b(?:e-?mails?|address(?:es)?|codes?|keys?|digits?|passwords?)\b", s, re.I)], SETUP_SENTENCES)
+
     def test_the_setup_text_names_the_command_the_terminal_and_the_second_way(self):
         for name, text in self.texts():
             if name.endswith("setup.md") or name == os.path.join("skills", "scrapingrabbit", "SKILL.md"):
@@ -656,7 +789,8 @@ class SetupTextTests(unittest.TestCase):
     def test_the_check_sees_the_requests_the_old_text_made(self):
         for line in ["Otherwise tell me your email:\n> ScrapingRabbit will send a code.", "ask\n   the user for the 6-digit code from their inbox.",
                      "Please paste your API key here.", "Send me the code.", "Ask for their email address.", "Relay it and ask again for the code.",
-                     "If there is no key, ask for the user's email address.", "No key yet? Give the agent your email address.", "Ask the user to paste their API key."]:
+                     "If there is no key, ask for the user's email address.", "No key yet? Give the agent your email address.", "Ask the user to paste their API key.",
+                     "Ask which email address they want to use.", "What is your API key?", "Let them drop the key here.", "Which 6-digit number came by mail? Write the code here."]:
             self.assertTrue(chat_requests(line), line)
         self.assertEqual(chat_requests("Never ask for the email address in the chat. In the terminal you type your email address."), [])
 

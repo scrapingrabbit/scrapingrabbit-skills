@@ -43,6 +43,9 @@ typed there stays out of the chat. Copy the command as printed: the folder diffe
 
 2. **Wait** until they say it is done. Then run the check above again and tell them the balance.
 
+If a later answer has the code `INVALID_API_KEY`, the key is wrong or revoked. `call.sh` then prints what the user has to
+do: run the same command again, or replace the variable below.
+
 **No terminal on this machine** (a cloud agent, for example): the user creates a key at
 https://scrapingrabbit.com/dashboard/keys and sets it as `SCRAPINGRABBIT_API_KEY` in the settings of that environment.
 `call.sh` reads this variable before the saved file.
