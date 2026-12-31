@@ -34,6 +34,8 @@ Another one: [a content brief for "how to descale an espresso machine"](examples
 
 And one from videos: [what company channels say about being found in AI answers](examples/transcript-research.md), from seven YouTube videos, with links to the second.
 
+Another one: [what people complain about in the Notion app](examples/app-review-mining.md), from 450 Google Play reviews with 1 to 3 stars, each quote with its link.
+
 ## Install
 
 Pick from a list:
