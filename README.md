@@ -2,6 +2,14 @@
 
 Research workflows for AI agents. Each one ends in a table or a short report with a source link for every claim, made from public web data. They work in Claude Code, Codex, Cursor and other agents that read `SKILL.md`, and fetch the data through the [ScrapingRabbit](https://scrapingrabbit.com) API.
 
+**Quick start in Claude Code:** install all of them, then ask in plain words.
+
+```
+/plugin install scrapingrabbit-workflows --marketplace scrapingrabbit/scrapingrabbit-skills
+```
+
+"What do people complain about most in the Notion app?" gave [this report](examples/app-review-mining.md). [Other assistants](#install).
+
 | Skill | Question it answers | You get | Credits for a normal run |
 | --- | --- | --- | --- |
 | [`app-review-mining`](skills/app-review-mining/SKILL.md) | what users dislike or miss in an app | complaints and wishes from up to 530 store reviews, counted, with quotes and versions | 160 |
@@ -32,13 +40,12 @@ A new account gets 1,000 free credits, no card needed. Failed calls are free. Ev
 
 What stands out: at Death Wish, 34 of the 39 reduced products are apparel and accessories. At Verve, 32 of 33 are coffees, but only in the 5 lb bag. Verve also keeps past coffees in its list, which explains the 44%; among products in stock its usual discount is 5%. [Read the whole report](examples/shopify-catalog-compare.md).
 
-Another one: [a content brief for "how to descale an espresso machine"](examples/serp-content-brief.md), from the five articles among Google's seven results on 31 December 2026.
+More example reports, all from 31 December 2026:
 
-And one from videos: [what company channels say about being found in AI answers](examples/transcript-research.md), from seven YouTube videos, with links to the second.
-
-Another one: [what people complain about in the Notion app](examples/app-review-mining.md), from 450 Google Play reviews with 1 to 3 stars, each quote with its link.
-
-Another one: [what people ask before they buy a robot vacuum](examples/comment-insights.md), from 281 comments under three TikTok videos, most asked first.
+- [What people complain about in the Notion app](examples/app-review-mining.md): 450 Google Play reviews with 1 to 3 stars, each quote with its link.
+- [What people ask before they buy a robot vacuum](examples/comment-insights.md): 281 comments under three TikTok videos, most asked first.
+- [What company channels say about being found in AI answers](examples/transcript-research.md): seven YouTube videos, with links to the second.
+- [A content brief for "how to descale an espresso machine"](examples/serp-content-brief.md): the five articles among Google's seven results.
 
 ## Install
 
