@@ -61,17 +61,18 @@ Before the first paid call:
    | --- | --- |
    | Price level | lowest, median and highest `data.products[].price_min`, without products at 0 or null |
    | On sale | share of products with a variant whose `data.products[].variants[].compare_at_price` is above its `data.products[].variants[].price` |
-   | Usual discount | each product on sale counts once, with its largest 1 - price / compare_at_price; then the median over products |
+   | Usual discount | each product on sale counts once, with its largest 1 - price / compare_at_price; then the median over products. Say so when only one size is reduced |
    | In stock | share of products with `data.products[].available` true |
    | New | products with `data.products[].created_at` in the last 90 days |
    | Range | the 5 most common `data.products[].product_type`, with count and median price each |
 
-   Leave out gift cards, samples, test products and shipping protection (by title or type), and say how many. Group types
-   written as a path by the part that names the product: "Womens>Apparel>Leggings>full_length" is Leggings.
+   Leave out gift cards, samples, test products, shipping protection and products with a placeholder price
+   (1,000,000), and say how many. Group a type written as a path by its product: "Womens>Apparel>Leggings>full_length" is Leggings.
    **Store read in part**: the list is not in order of date, so leave out New, the newest products and what was added or
    removed since the last run, and label every figure "of the first N products".
-4. **Compare like with like.** Match product types by meaning ("Tees", "T-Shirts") and show the match. Compare
-   prices only between stores with the same `data.currency`; do not convert.
+4. **Compare like with like.** Match product types by meaning ("Tees", "T-Shirts") and show the match. When
+   pack sizes in the variant titles differ (12 oz, 1 lb), compare by weight or piece. Compare prices only between
+   stores with the same `data.currency`; do not convert.
 5. **Save one CSV per store**, `catalogue-STORE-YYYY-MM-DD.csv`: id (`data.products[].id`), title
    (`data.products[].title`), type, lowest price, highest compare-at price, available, created, link
    (`data.products[].url`). If the user has a file from an earlier run, match by id and list the products added,
@@ -83,8 +84,7 @@ Before the first paid call:
 - Table, one column per store: Products | Lowest, median, highest price | On sale | Usual discount | In stock | New.
 - Table: Product type | median price and number of products per store. Shared types first.
 - For each store, linked: the 5 newest products, and the 5 largest discounts in stock (a tie: higher old price first).
-- "What stands out": 3 to 5 sentences, each with its figure, such as "Store B has 60% of its range on sale, store A 8%".
-- Changes since the last run, if there is an earlier file.
+- "What stands out": 3 to 5 sentences with figures ("B has 60% on sale, A 8%"). With an earlier file: what changed.
 
 ## Rules for every run
 
@@ -107,6 +107,7 @@ Before the first paid call:
 
 - 404 on step 1: not a Shopify store. An error on `/shopify/products` alone: the store has switched its product list off
   or blocks it. Neither is charged. Compare the others and say so.
+- Less than half in stock: the list keeps sold-out products. Say so, and give every figure for those in stock as well.
 - Many titles differ only in the colour: the store lists each colour as a product. Say that its count is inflated.
 - `data.products[].created_at` is when the product was entered in the shop. If most of a store's products share a few
   days, the shop was moved: leave "New" out for it.
@@ -116,5 +117,4 @@ Before the first paid call:
 ## Example prompts
 
 - "Compare the prices and discounts of allbirds.com with two other Shopify shoe stores: <domains>"
-- "What did this competitor add to their Shopify shop in the last three months? <domain>"
 - "How does my store's price level compare with these two? <domains>"

@@ -16,6 +16,20 @@ Research workflows for AI agents. Each one ends in a table or a short report wit
 
 A new account gets 1,000 free credits, no card needed. Failed calls are free. Every workflow says what a run will cost before it starts, and waits for your yes above 200 credits.
 
+## What a result looks like
+
+"Compare the prices and discounts of deathwishcoffee.com and vervecoffee.com" gave this on 31 December 2026, for 4 calls and 40 credits:
+
+| | Death Wish Coffee | Verve Coffee Roasters |
+| --- | --- | --- |
+| Products read | 147 of 147 | 179 of 179 |
+| Median price | $25 | $26.50 |
+| On sale | 27% | 19% |
+| Usual discount | 25% | 15% |
+| In stock | 96% | 44% |
+
+What stands out: at Death Wish, 34 of the 39 reduced products are apparel and accessories. At Verve, 32 of 33 are coffees, but only in the 5 lb bag. Verve also keeps past coffees in its list, which explains the 44%; among products in stock its usual discount is 5%. [Read the whole report](examples/shopify-catalog-compare.md).
+
 ## Install
 
 Pick from a list:
