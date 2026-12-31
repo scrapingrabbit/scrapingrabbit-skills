@@ -53,6 +53,12 @@ npx skills add scrapingrabbit/scrapingrabbit-skills --skill comment-insights
 npx skills add scrapingrabbit/scrapingrabbit-skills --skill '*'
 ```
 
+All of them as a plugin, inside Claude Code (2.1.275 or later):
+
+```
+/plugin install scrapingrabbit-workflows --marketplace scrapingrabbit/scrapingrabbit-skills
+```
+
 Or copy a folder from `skills/` into your agent's skills folder (for Claude Code, `~/.claude/skills/`). Each folder works alone. The scripts need `bash` and `curl`.
 
 ## Try it

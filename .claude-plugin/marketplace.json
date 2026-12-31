@@ -1,0 +1,12 @@
+{
+  "name": "scrapingrabbit-skills",
+  "description": "Market research workflows from ScrapingRabbit for Claude Code.",
+  "owner": { "name": "ScrapingRabbit", "url": "https://scrapingrabbit.com" },
+  "plugins": [
+    {
+      "name": "scrapingrabbit-workflows",
+      "source": "./",
+      "description": "Competitor ads, app reviews, comments, transcripts, local lead lists, breakout posts, Google content briefs and Shopify catalogs: complete jobs that end in a report with sources."
+    }
+  ]
+}
