@@ -30,6 +30,8 @@ A new account gets 1,000 free credits, no card needed. Failed calls are free. Ev
 
 What stands out: at Death Wish, 34 of the 39 reduced products are apparel and accessories. At Verve, 32 of 33 are coffees, but only in the 5 lb bag. Verve also keeps past coffees in its list, which explains the 44%; among products in stock its usual discount is 5%. [Read the whole report](examples/shopify-catalog-compare.md).
 
+Another one: [a content brief for "how to descale an espresso machine"](examples/serp-content-brief.md), from the five articles Google showed on its first page.
+
 ## Install
 
 Pick from a list:

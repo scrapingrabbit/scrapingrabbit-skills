@@ -4,13 +4,13 @@ The question: **"Write a content brief for 'how to descale an espresso machine' 
 
 Made with [`serp-content-brief`](../skills/serp-content-brief/SKILL.md) on 31 December 2026, from one Google search set to the US and English. 10 calls, 115 credits. Rankings change; this is a snapshot of that day. Assumed: a reader with a machine at home, no existing page.
 
-**Pages read** (position): [Logic Vending](https://www.logicvending.co.uk/complete-guide-to-descaling-an-espresso-machine) (1), [KitchenAid](https://www.kitchenaid.com/countertop-appliances/pinch-of-help/how-to-clean-descale-espresso-machine) (2), [Alternative Brewing](https://alternativebrewing.com.au/blogs/news/how-to-descale-espresso-machine) (4), [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide) (5), [Café du Jour](https://cafe-du-jour.com/blog/how-to-descale-espresso-machine) (6). All 5 could be read. The other two of Google's 7 results, a [forum thread](https://coffee.stackexchange.com/questions/242/how-does-one-descale-an-espresso-machine-and-how-often-to-do-it) and a YouTube video, were not read.
+**Pages read** (position): [Logic Vending](https://www.logicvending.co.uk/complete-guide-to-descaling-an-espresso-machine) (1), [KitchenAid](https://www.kitchenaid.com/countertop-appliances/pinch-of-help/how-to-clean-descale-espresso-machine) (2), [Alternative Brewing](https://alternativebrewing.com.au/blogs/news/how-to-descale-espresso-machine) (4), [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide) (5), [Café du Jour](https://cafe-du-jour.com/blog/how-to-descale-espresso-machine) (6). All 5 could be read. Two of them are on UK and Australian domains, although the search was set to the US. The other two of Google's 7 results, a [forum thread](https://coffee.stackexchange.com/questions/242/how-does-one-descale-an-espresso-machine-and-how-often-to-do-it) and a YouTube video, were not read.
 
 **What the searcher wants:** steps to follow, and an answer on vinegar. 5 of the 7 results are how-to articles, all from companies that sell coffee machines or supplies. All 4 related questions from Google ask about vinegar or another replacement for descaler.
 
 ## What the pages cover
 
-A page counts when it gives the subtopic a heading, a step or a full paragraph, not just a sentence. The first 9 subtopics are on at least half of the pages; the last 5 set a page apart.
+A page counts when it gives the subtopic a heading, a step or a full paragraph, not just a sentence. These 9 subtopics are on at least half of the pages:
 
 | Subtopic | Covered by | Example |
 | --- | --- | --- |
@@ -23,11 +23,8 @@ A page counts when it gives the subtopic a heading, a step or a full paragraph, 
 | Descaling the steam wand too | 3 of 5 | [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide) |
 | What filtered or softened water changes | 3 of 5 | [Alternative Brewing](https://alternativebrewing.com.au/blogs/news/how-to-descale-espresso-machine) |
 | Using the machine's own descaling program | 3 of 5 | [KitchenAid](https://www.kitchenaid.com/countertop-appliances/pinch-of-help/how-to-clean-descale-espresso-machine) |
-| Checking the machine maker's instructions | 2 of 5 | [Logic Vending](https://www.logicvending.co.uk/complete-guide-to-descaling-an-espresso-machine) |
-| A section per machine type or brand | 2 of 5 | [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide) |
-| Routine cleaning as a separate job | 2 of 5 | [KitchenAid](https://www.kitchenaid.com/countertop-appliances/pinch-of-help/how-to-clean-descale-espresso-machine) |
-| Faults that scale causes, with symptoms | 1 of 5 | [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide) |
-| When to use a repair service, and warranty | 1 of 5 | [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide) |
+
+On fewer than half of the pages, so these set a page apart: checking the machine maker's instructions (2), a section per machine type or brand (2), routine cleaning as a separate job (2), faults that scale causes, with symptoms (1), and when to use a repair service (1). The last two are on [Kanen Coffee](https://kanencoffee.com/blogs/kanen-coffee-blog/how-to-descale-espresso-machine-complete-guide).
 
 The page with the most of these 14 subtopics (13) is at position 5; the page at position 1 has 7. Coverage alone did not decide the order here.
 
