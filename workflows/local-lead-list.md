@@ -42,7 +42,7 @@ credits. Optional: checking one email address costs 10 credits.
 
    `country` is the two-letter code: us, gb, de. A call can take a minute, because it opens each website. After each one,
    count only the new businesses that meet the user's conditions (steps 3 to 7). Stop when there are enough, or when a
-   search brings fewer than 5 new businesses.
+   search brings fewer than 5 of these. More searches than you announced: ask first.
 3. **Remove repeats**: the same `data.leads[].place_id`, or the same phone and address. Businesses with the same
    `data.leads[].domain` are branches: keep them, with "chain" in the contact note. Not when the domain is null or the
    status is service_page: that domain is the booking site's.

@@ -79,7 +79,7 @@ Before the first paid call:
 4. **Look for what the listed posts share**: subject, title form, length, format. TikTok text is in
    `data.videos[].description`, YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Reels need
    `scripts/call.sh /instagram/posts username='HANDLE'`: `data.posts[].caption`, matched by `data.posts[].shortcode`,
-   next page as for reels. Say how many captions were missing. Name a pattern only when at least 3 listed posts have it,
+   next page as for reels, 5 pages at most: an account with many photo posts needs more, so ask first. Say how many captions were missing. Name a pattern only when at least 3 listed posts have it,
    and say how many of the other posts have it too: a habit of the whole account explains nothing.
 5. **Optional, 10 credits each, ask first**: the opening words of the top posts, with
    `scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`.

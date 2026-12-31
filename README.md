@@ -10,7 +10,7 @@ Research workflows for AI agents. Each one ends in a table or a short report wit
 | [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google and LinkedIn (TikTok on request, for Europe, Turkey and Brazil) | a table of messages and offers, the longest running of the ads read, and angles not seen in them | 120 |
 | [`local-lead-list`](skills/local-lead-list/SKILL.md) | which businesses of one type are in a place | a CSV of up to 60 businesses with phone, website, email and rating | 75 |
 | [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what a page must cover to compete in a Google search | subtopics counted over the ranking pages, open questions, an outline | 135 |
-| [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the catalogues (up to 2,500 products per store) side by side, and what changed since the last run | 120 |
+| [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the catalogues side by side, and what changed since the last run (price: three stores of up to 750 products each) | 120 |
 | [`transcript-research`](skills/transcript-research/SKILL.md) | what videos say about a question | where eight videos agree and disagree, with quotes linked to the second | 90 |
 | [`scrapingrabbit`](skills/scrapingrabbit/SKILL.md) | anything else: one call to any endpoint of the API | the data as JSON | from 10 per call |
 

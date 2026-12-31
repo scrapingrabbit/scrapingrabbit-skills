@@ -1,6 +1,6 @@
 ---
 name: shopify-catalog-compare
-description: Compares the product catalogues of two or more Shopify stores by price level, discounts, product types, stock and newest products, and on a later run shows what changed. Reads up to 2,500 products per store, more if the user agrees. Use when the user asks how a competitor's shop prices its range, what is on sale or new in a Shopify store, or how their own store compares. Needs a ScrapingRabbit API key; a normal run for three stores costs 120 credits (a new account gets 1,000 free).
+description: Compares the product catalogues of two or more Shopify stores by price level, discounts, product types, stock and newest products, and on a later run shows what changed. Reads up to 2,500 products per store, more if the user agrees. Use when the user asks how a competitor's shop prices its range, what is on sale or new in a Shopify store, or how their own store compares. Needs a ScrapingRabbit API key; a normal run for three stores of up to 750 products each costs 120 credits (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
@@ -44,7 +44,7 @@ Before the first paid call:
    scripts/call.sh /shopify/store store='STORE_DOMAIN'
    ```
 
-   Keep `data.name`, `data.currency`, `data.country` and `data.products_count`. Work out the cost and tell the user.
+   Keep `data.name`, `data.currency`, `data.country` and `data.products_count`. Work out the cost and tell the user; above 200 credits, wait for a yes.
    When `data.products_count` is null, the size is unknown: read 3 pages at most, then ask before going on. A store with
    more than 2,500 products is read in part: 10 pages, more only if the user agrees to the cost.
 2. **Read the products**, page 1 of every store first. If they share no product type, say so and ask before going on.

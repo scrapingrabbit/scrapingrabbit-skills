@@ -27,7 +27,7 @@ Tells a writer what a page must cover for one search, based on the pages that ra
 | `/scrape/url` (6 ranking pages and the user's own) | 7 | 10 | 70 |
 | **Normal run** | | | **135** |
 
-Google often gives fewer than 10 usable pages. Each page more costs 10 or 20 credits; read 7 ranking pages at most.
+Google often gives fewer than 10 usable pages. Read 6 ranking pages. A 7th costs 10 or 20 credits more: ask first.
 
 {{SETUP}}
 
@@ -48,7 +48,7 @@ Google often gives fewer than 10 usable pages. Each page more costs 10 or 20 cre
    If most are product pages or tools, an article will hardly rank. Tell the user that before you spend more. Take
    videos and forums off the list now: they stay in the count of kinds, but you do not pay for their address or text.
 3. **Get the addresses.** `data.organic_results[].resolved_url` is the real address, but it is null for many results.
-   Start with the pages left that have it. For the others left, from the top down, until you have 7 or none is left:
+   Start with the pages left that have it. For the others left, from the top down, until you have 6 or none is left:
 
    ```bash
    scripts/call.sh /google/goto url='GOOGLE_LINK'
