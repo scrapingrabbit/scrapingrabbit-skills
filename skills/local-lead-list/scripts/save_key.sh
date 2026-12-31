@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Setup step 2: gets the API key and saves it to ~/.config/scrapingrabbit/api_key (mode 600) without printing it.
-#   save_key.sh <email> <6-digit-code> [--name "<name>"]   exchanges the emailed code for a key (creates the account if new)
-#   printf '%s' "<key>" | save_key.sh                       saves a key the user created on the dashboard (stdin, not an argument)
+#   save_key.sh <email> <6-digit-code> [--name '<name>']   exchanges the emailed code for a key (creates the account if new)
+#   printf '%s' '<key>' | save_key.sh                       saves a key the user created on the dashboard (stdin, not an argument)
 # The key only ever goes to the fixed host below. curl gets secrets on stdin, never as arguments; -q (it must be first)
 # ignores ~/.curlrc, which could otherwise send them elsewhere; redirects are not followed; --proto allows only HTTPS.
 # The key is checked with the free /account/credits call before it is saved; the balance is printed, never the key.

@@ -286,7 +286,8 @@ class SkillTextTests(unittest.TestCase):
                             continue  # a placeholder such as VIDEO_LINK
                         self.check_value(f"{path} {param}={value}", value, known["params"][param])
                 rules = [known for path in read("skills", name, "scripts", "endpoints.txt").split() for known in self.spec[path]["params"].items()]
-                # In running text: "as `cursor`" and "`limit='100'`".
+                # In the workflow's own running text: "as `cursor`" and "`limit='100'`".
+                text = read("workflows", name + ".md")
                 for param in re.findall(r"\bas `([a-z_]+)`", text):
                     self.assertIn(param, [known for known, _ in rules])
                 for param, value in re.findall(r"`([a-z_]+)='([^`']*)'`", text):
@@ -352,6 +353,7 @@ class SkillTextTests(unittest.TestCase):
                 self.assertLessEqual(len(text.splitlines()), 120)
                 self.assertNotRegex(text, "[\u2013\u2014]")
                 self.assertNotIn("{{SETUP}}", text)
+                self.assertNotIn("='$", text, "single quotes would send the name of the variable, not its value")
                 self.assertIn("Above 200 credits, stop", text)
 
 
