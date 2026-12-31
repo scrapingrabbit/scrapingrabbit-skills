@@ -78,7 +78,7 @@ Only Google Play: 70. Two apps: 320, so ask.
 - Per store and star level: reviews read, first and last date. Say that the levels are not weighted as they occur.
 - Complaints, "Other" last: Theme | Google Play (reviews, share) | App Store (reviews, share) | Last seen | Quote | Link.
 - Wishes: Feature asked for | Reviews | Quote | Link.
-- "First things to fix" (own app) or "Where to be better" (competitor): 3 points, each naming its theme.
+- "First things to fix" (own app) or "Where to be better" (competitor): up to 3 points, each naming its theme.
 
 Google Play reviews have their own link. App Store reviews do not: link the app page and give the review's title and
 date. Leave out a title or quote that holds a person's name.
