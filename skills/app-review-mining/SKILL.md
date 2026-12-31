@@ -85,7 +85,7 @@ Before the first paid call:
 - Per store and star level: reviews read, first and last date. Compare levels only in the days all of them cover.
 - Complaints, "Other" last: Theme | Google Play (reviews, share) | App Store (reviews, share) | Last seen | Quote | Link.
 - Wishes: Feature asked for | Reviews | Quote | Link.
-- "First things to fix" (own app), "Where to be better" (competitor) or "What stands out": 3 points, each with its theme.
+- "First things to fix" (own app), "Where to be better" (competitor) or "What stands out": up to 3 points, each with its theme.
 
 Google Play reviews have their own link. App Store reviews do not: link the app page and give the review's title and
 date. Leave out a title or quote that holds a person's name.

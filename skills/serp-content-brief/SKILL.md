@@ -89,7 +89,7 @@ Before the first paid call:
 - Table: Subtopic | Covered by (n of n) | Example (the page with the most detail, linked) | User's page (yes, thin, no; only if there is one).
 - Where the pages differ, then gaps and weakly answered questions, and where each came from (`data.related_questions[]` can be empty).
 - Outline: working title, headings in order, one line each. Mark what needs the user's own data, photos or experience.
-- For an existing page: the 5 changes to make first.
+- For an existing page: up to 5 changes to make first.
 
 ## Rules for every run
 

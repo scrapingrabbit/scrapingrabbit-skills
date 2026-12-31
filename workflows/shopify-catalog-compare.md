@@ -78,7 +78,7 @@ After step 1 you know the cost: for each store, `data.products_count` (2,500 at 
 - Table, one column per store: Products | Lowest, median, highest price | On sale | Usual discount | In stock | New.
 - Table: Product type | median price and number of products per store. Shared types first.
 - For each store, linked: the 5 newest products, and the 5 largest discounts in stock (a tie: higher old price first).
-- "What stands out": 3 to 5 sentences with figures ("B has 60% on sale, A 8%"). With an earlier file: what changed.
+- "What stands out": up to 5 sentences with figures ("B has 60% on sale, A 8%"). With an earlier file: what changed.
 
 {{RULES}}
 

@@ -73,7 +73,7 @@ TikTok is cheaper: usually 43 to 49 comments a call, so 200 comments take 5 call
 - Table: Theme | Type | Comments | Share | Likes | Quote | Link. At most 12 rows.
 - "Questions to answer": the real questions, each worded once, most asked first, and how many of them have no reply
   (`data.comments[].replies` is 0).
-- "What to do with it": 3 points that serve the user's goal, each naming the theme behind it.
+- "What to do with it": up to 3 points that serve the user's goal, each naming the theme behind it.
 
 Quotes are exact and short (25 words at most), in the original language with a translation if needed, without the
 commenter's name or an @name in the text.

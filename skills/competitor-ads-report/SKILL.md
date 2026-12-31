@@ -87,7 +87,7 @@ Before the first paid call:
 - The 10 strongest messages, long runners first (or most ads first, see step 6): Competitor | Hook (quoted) | Offer | Call to action | Days | Ads | Link.
 - "Not seen in the N ads whose words were read (Google not included)": angles from step 5 that fit the user's product
   and that none of these ads uses. An angle only one uses: name that competitor.
-- "Worth testing": 3 ad ideas, each naming the ad or the gap it comes from.
+- "Worth testing": up to 3 ad ideas, each naming the ad or the gap it comes from.
 
 ## Rules for every run
 
