@@ -36,6 +36,8 @@ And one from videos: [what company channels say about being found in AI answers]
 
 Another one: [what people complain about in the Notion app](examples/app-review-mining.md), from 450 Google Play reviews with 1 to 3 stars, each quote with its link.
 
+Another one: [what people ask before they buy a robot vacuum](examples/comment-insights.md), from 281 comments under three TikTok videos, most asked first.
+
 ## Install
 
 Pick from a list:
