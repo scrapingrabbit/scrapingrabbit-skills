@@ -1,6 +1,6 @@
 ---
 name: serp-content-brief
-description: Reads the pages that rank on Google for a search and writes a content brief - what most of them cover, what only some do, which questions none answers, and what the user's own page lacks. Use when the user plans an article or landing page for a keyword, asks why competitors rank above them, or wants to update an existing page. Needs a ScrapingRabbit API key; a normal run costs 135 credits (a new account gets 1,000 free).
+description: Reads the pages that rank on Google for a search and writes a content brief - what most of them cover, what only some do, which questions none answers, and what the user's own page lacks. Use when the user plans an article or landing page for a keyword, asks what the pages above theirs cover, or wants to update an existing page. Needs a ScrapingRabbit API key; a normal run costs 135 credits (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
@@ -8,7 +8,7 @@ metadata:
 
 # Search results content brief
 
-Tells a writer what a page must cover for one search, based on the pages that rank today.
+Shows a writer what the pages that rank for one search cover today, where they differ and what they leave open.
 
 **Use another way** for search volume, keyword difficulty, technical SEO, and for writing the article itself.
 
@@ -27,7 +27,7 @@ Tells a writer what a page must cover for one search, based on the pages that ra
 | `/scrape/url` (6 ranking pages and the user's own) | 7 | 10 | 70 |
 | **Normal run** | | | **135** |
 
-Google often gives fewer than 10 usable pages. Read 6 ranking pages. A 7th costs 10 or 20 credits more: ask first.
+Read 6 ranking pages, or as many as are left after step 2: fewer cost less. A 7th costs 10 or 20 credits more: ask first.
 
 {{SETUP}}
 
@@ -43,7 +43,8 @@ Google often gives fewer than 10 usable pages. Read 6 ranking pages. A 7th costs
    Results: `data.organic_results[].position`, `data.organic_results[].title`, `data.organic_results[].domain` and
    `data.organic_results[].date`; when `domain` is null, `data.organic_results[].source` has the name. Questions
    people ask: `data.related_questions[]`, and `data.suggestions[].value` where `data.suggestions[].type` is QUERY.
-   Suggestions show wording, not volume, and come from Google's US side: skip them for another country or language.
+   Suggestions show wording, not volume, and come from the US: skip them for another country or language. Leave out
+   those about a different task, and say how many.
 2. **Note the kind of each result** from title and domain: article, list, product or category page, tool, forum, video.
    If most are product pages or tools, an article will hardly rank. Tell the user that before you spend more. Take
    videos and forums off the list now: they stay in the count of kinds, but you do not pay for their address or text.
@@ -62,25 +63,25 @@ Google often gives fewer than 10 usable pages. Read 6 ranking pages. A 7th costs
    scripts/call.sh /scrape/url url='PAGE_LINK' format='markdown'
    ```
 
-   First cut everything after the end of the article (related posts, comments, shop links, footer) from `data.content`.
+   First cut image tags, link addresses and all after the article (comments, shop links, footer) from `data.content`.
    A page counts when `data.metadata.statusCode` is 200 and 300 words or more are left. A bot check can come back as a
    success with status 200 and a few words: name that page as not read. Read the user's own page the same way.
-5. **List the subtopics.** Take the headings (`#` to `###`) and the main text of each page, and put headings with the
-   same meaning together. A page covers a subtopic when it has a heading or a full paragraph on it. With n ranking pages
-   read (the user's own page never counts in n):
+5. **List the subtopics.** Group headings (`#` to `###`) and main text by meaning. A page covers a subtopic with a
+   heading, a step or a full paragraph on it, not a passing mention. With n pages read, never the user's own:
 
-   - **Must have**: at least half of the pages.
+   - **Common**: on at least half of the pages. This is what they have in common, not why they rank.
    - **Sets a page apart**: at least one page, but fewer than half.
    - **Gap**: a question from step 1 that no page answers. Search the saved text for its key words first.
    - **Weakly answered**: a question from step 1 answered only partly, or by one page.
+   - **Pages differ**: two or more give different answers. Name each answer with its link and its condition ("in hard water").
 6. **Count the words** of the cut text with a script: lowest, median, highest. This describes the field, it is no target.
 
 ## Report
 
 - One line: search, country, date, pages read (linked) and pages that could not be read.
 - What the searcher wants, in one sentence, with the kinds of result behind it.
-- Table: Subtopic | Covered by (n of n) | Best example (linked) | User's page (yes, thin, no; only if there is one).
-- Gaps and weakly answered questions, and where each came from (`data.related_questions[]` can be empty).
+- Table: Subtopic | Covered by (n of n) | Example (the page with the most detail, linked) | User's page (yes, thin, no; only if there is one).
+- Where the pages differ, then gaps and weakly answered questions, and where each came from (`data.related_questions[]` can be empty).
 - Outline: working title, headings in order, one line each. Mark what needs the user's own data, photos or experience.
 - For an existing page: the 5 changes to make first.
 
@@ -96,4 +97,3 @@ Google often gives fewer than 10 usable pages. Read 6 ranking pages. A 7th costs
 
 - "Write a content brief for 'how to descale an espresso machine' in the US."
 - "What do the pages ranking for 'crm for freelancers' cover that ours does not? <link>"
-- "I want to update this article. What is missing compared with the top results? <link>"
