@@ -9,7 +9,7 @@ Research workflows for AI agents. Each one ends in a table or a short report wit
 | [`comment-insights`](skills/comment-insights/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube or TikTok comments (about 12 per Instagram post), counted, with quotes | 110 |
 | [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google and LinkedIn (TikTok on request, for Europe, Turkey and Brazil) | a table of messages and offers, the longest running of the ads read, and angles not seen in them | 120 |
 | [`local-lead-list`](skills/local-lead-list/SKILL.md) | which businesses of one type are in a place | a CSV of up to 60 businesses with phone, website, email and rating | 75 |
-| [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what a page must cover to compete in a Google search | subtopics counted over the ranking pages, open questions, an outline | 135 |
+| [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what the pages that rank for a Google search cover, and what they leave open | subtopics counted over the ranking pages, open questions, an outline | 135 |
 | [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the catalogues side by side, and what changed since the last run (price: three stores of up to 750 products each) | 120 |
 | [`transcript-research`](skills/transcript-research/SKILL.md) | what videos say about a question | where eight videos agree and disagree, with quotes linked to the second | 90 |
 | [`scrapingrabbit`](skills/scrapingrabbit/SKILL.md) | anything else: one call to any endpoint of the API | the data as JSON | from 10 per call |
@@ -30,7 +30,7 @@ A new account gets 1,000 free credits, no card needed. Failed calls are free. Ev
 
 What stands out: at Death Wish, 34 of the 39 reduced products are apparel and accessories. At Verve, 32 of 33 are coffees, but only in the 5 lb bag. Verve also keeps past coffees in its list, which explains the 44%; among products in stock its usual discount is 5%. [Read the whole report](examples/shopify-catalog-compare.md).
 
-Another one: [a content brief for "how to descale an espresso machine"](examples/serp-content-brief.md), from the five articles Google showed on its first page.
+Another one: [a content brief for "how to descale an espresso machine"](examples/serp-content-brief.md), from the five articles among Google's seven results on 31 December 2026.
 
 ## Install
 

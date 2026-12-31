@@ -1,6 +1,6 @@
 ---
 name: serp-content-brief
-description: Reads the pages that rank on Google for a search and writes a content brief - what most of them cover, what only some do, which questions none answers, and what the user's own page lacks. Use when the user plans an article or landing page for a keyword, asks why competitors rank above them, or wants to update an existing page. Needs a ScrapingRabbit API key; a normal run costs 135 credits (a new account gets 1,000 free).
+description: Reads the pages that rank on Google for a search and writes a content brief - what most of them cover, what only some do, which questions none answers, and what the user's own page lacks. Use when the user plans an article or landing page for a keyword, asks what the pages above theirs cover, or wants to update an existing page. Needs a ScrapingRabbit API key; a normal run costs 135 credits (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
@@ -8,7 +8,7 @@ metadata:
 
 # Search results content brief
 
-Tells a writer what a page must cover for one search, based on the pages that rank today.
+Shows a writer what the pages that rank for one search cover today, where they differ and what they leave open.
 
 **Use another way** for search volume, keyword difficulty, technical SEO, and for writing the article itself.
 
@@ -69,17 +69,17 @@ Before the first paid call:
    scripts/call.sh /scrape/url url='PAGE_LINK' format='markdown'
    ```
 
-   First cut image tags, link addresses and everything after the article (related posts, footer) from `data.content`.
+   First cut image tags, link addresses and all after the article (comments, shop links, footer) from `data.content`.
    A page counts when `data.metadata.statusCode` is 200 and 300 words or more are left. A bot check can come back as a
    success with status 200 and a few words: name that page as not read. Read the user's own page the same way.
-5. **List the subtopics.** Put headings (`#` to `###`) with the same meaning together. A page covers a subtopic with a
-   heading, a step or a full paragraph on it, not a sentence. With n ranking pages read (never the user's own page):
+5. **List the subtopics.** Group headings (`#` to `###`) and main text by meaning. A page covers a subtopic with a
+   heading, a step or a full paragraph on it, not a passing mention. With n pages read, never the user's own:
 
-   - **On most pages**: at least half of them. This is what they have in common, not why they rank.
+   - **Common**: on at least half of the pages. This is what they have in common, not why they rank.
    - **Sets a page apart**: at least one page, but fewer than half.
    - **Gap**: a question from step 1 that no page answers. Search the saved text for its key words first.
    - **Weakly answered**: a question from step 1 answered only partly, or by one page.
-   - **Pages differ**: two or more give different answers. Name each answer with its link.
+   - **Pages differ**: two or more give different answers. Name each answer with its link and its condition ("in hard water").
 6. **Count the words** of the cut text with a script: lowest, median, highest. This describes the field, it is no target.
 
 ## Report
