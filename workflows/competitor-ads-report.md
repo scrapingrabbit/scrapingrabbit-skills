@@ -27,8 +27,7 @@ Shows side by side what up to three competitors say in their ads, what they offe
 | `/linkedin/ad-library/search` | 3 | 10 | 30 |
 | **Normal run** (three competitors) | | | **120** |
 
-One competitor costs 40. Skip LinkedIn for shops that sell to consumers. TikTok is not in the normal run: 10 more per
-competitor, and its library only has ads shown in Europe, Turkey and Brazil, not in the US.
+One competitor costs 40. Skip LinkedIn for consumer shops. TikTok (only Europe, Turkey and Brazil): 10 more each.
 
 {{SETUP}}
 
@@ -41,7 +40,9 @@ competitor, and its library only has ads shown in Europe, Turkey and Brazil, not
    ```
 
    Take the page whose `data.companies[].page_url`, `data.companies[].category` and `data.companies[].likes` fit the
-   company. If two fit, ask. Keep `data.companies[].page_id`.
+   company; `data.companies[].instagram_verified` true is a good sign, even when `data.companies[].verified` is false.
+   Keep `data.companies[].page_id`. If two fit, ask. If none fits, ask for the link of its ads in Meta's Ad Library (the
+   number after `view_all_page_id=` is the page id), or write "page not found" and leave Meta out for that competitor.
 2. **Read the ads.**
 
    ```bash
@@ -58,38 +59,38 @@ competitor, and its library only has ads shown in Europe, Turkey and Brazil, not
    | LinkedIn | 24, next page: `data.next_cursor` as `cursor` | `data.ads[].body`, `data.ads[].headline`, `data.ads[].format`, `data.ads[].url` | dates (these are ads of the last 30 days), call to action, landing page, and the text after about 120 characters |
    | TikTok | 12, next page: `data.next_cursor` as `cursor` | `data.ads[].caption`, `data.ads[].first_shown`, `data.ads[].last_shown`, `data.ads[].reach` (a range as text), `data.ads[].url` | call to action, landing page |
 
-3. **Keep only the competitor's own ads.** LinkedIn and TikTok search by name and also return namesakes: check
-   `data.ads[].advertiser.name` (LinkedIn) and `data.ads[].advertiser` (TikTok, Google). On Google, other companies can
-   advertise the same domain; list those separately.
+3. **Keep only the competitor's own ads.** LinkedIn (`data.ads[].advertiser.name`) and TikTok (`data.ads[].advertiser`)
+   search by name, and the same name is no proof: the ad's text must fit the product, otherwise count it as "not
+   confirmed". Count ads from employees' own profiles separately, without names. Google shows legal names in
+   `data.ads[].advertiser`: the one with most of the domain's ads is normally the owner; list the others separately.
 4. **Group.** Meta or TikTok ads with the same full text are one message; count its ads. LinkedIn cuts the text: quote
    it with its "…", link the ad, and keep ads apart even if their openings match. A Meta title or body with
    `{{product.name}}` is a catalogue ad: its words are in `data.ads[].cards[].title` and `data.ads[].cards[].body`.
 5. **Describe each message**: hook (its first sentence, quoted), offer (discount, trial, gift, or none seen), call to
    action and landing page ("not shown" on LinkedIn), format, and one angle: price, result, problem, proof, feature,
    comparison or brand.
-6. **Find the long runners.** Days running = today minus `data.ads[].start_date` on Meta (active ads only), and
-   `data.ads[].total_days_shown` on Google when `data.ads[].last_shown` is within the last 7 days. **Long runner = 30
-   days or more.** That the company keeps paying suggests the ad works. It does not prove it.
+6. **Find the long runners.** Days running = today minus `data.ads[].start_date` on Meta (active ads only; their
+   `data.ads[].end_date` is not an end), and `data.ads[].total_days_shown` on Google when `data.ads[].last_shown` is
+   within the last 7 days. **Long runner = 30 days or more.** A long run suggests the ad works. It does not prove it.
+   When most ads share a start date, they were probably uploaded together: say so and sort by number of ads instead.
 
 ## Report
 
 - One line: competitors, country, date, ads read per library.
-- Table, one row per competitor: Ads read | Main angle (n of n messages) | Offers | Formats | Longest running of the ads
-  read (days, linked).
-- Table of the 10 strongest messages, long runners first: Competitor | Hook (quoted) | Offer | Call to action | Days |
-  Ads | Link.
-- "Not seen in the N ads whose words were read (Google not included)": angles from step 5 that none of them uses and
-  that fit the user's product. Always with the N: other ads may use them. An angle only one uses: name that competitor.
+- Table, one row per competitor: Ads read | Main angle (n of n messages) | Offers | Formats | Longest run read (linked).
+- The 10 strongest messages, long runners first: Competitor | Hook (quoted) | Offer | Call to action | Days | Ads | Link.
+- "Not seen in the N ads whose words were read (Google not included)": angles from step 5 that fit the user's product
+  and that none of these ads uses. An angle only one uses: name that competitor.
 - "Worth testing": 3 ad ideas, each naming the ad or the gap it comes from.
 
 {{RULES}}
 
 ## When data is missing
 
-- No ads: write "no active ads found in <library>, <country>", not "does not advertise".
+- No ads: write "no active ads found in <library>, <country>", not "does not advertise". Only old ads on Google: "none
+  of the N ads read was shown in the last 7 days".
 - `data.has_more` is true on Meta: you read 30 of `data.total_count` ads. Say so, and that 50001 means "over 50,000". A
   second call with `media_type='video'` or `media_type='image'` shows others.
-- Google shows no wording here. Report formats, dates and counts, and link the ads. Do not guess the words.
 
 ## Example prompts
 

@@ -1,6 +1,6 @@
 ---
 name: breakout-posts
-description: Finds the posts of one account that did far better than its usual ones (at least 3 times the account's own median) on YouTube, TikTok, Instagram, Threads or Bluesky, and says what they share. Use when the user asks which videos or posts of a creator, competitor or their own account stood out, overperformed or went viral, or wants content ideas proven on a given account. Needs a ScrapingRabbit API key; a normal run costs 30 credits (a new account gets 1,000 free).
+description: Finds the posts of one account that did far better than its usual ones (at least 3 times the account's own median) on YouTube, TikTok, Instagram, Threads or Bluesky, and says what they share. Use when the user asks which videos or posts of a creator, competitor or their own account stood out, overperformed or went viral, or wants content ideas proven on a given account. Instagram gives plays and likes of reels, but no dates, and not every caption. Needs a ScrapingRabbit API key; a normal run costs 30 credits, for Instagram 100 (a new account gets 1,000 free).
 license: MIT
 metadata:
   source: https://github.com/scrapingrabbit/scrapingrabbit-skills
@@ -22,8 +22,8 @@ X: X shows logged-out visitors many accounts' older famous posts instead of the 
 
 | Call | Calls | Credits each | Credits |
 | --- | --- | --- | --- |
-| `/youtube/channel/videos` | 3 | 10 | 30 |
-| **Normal run** (one YouTube channel, 3 pages) | | | **30** |
+| `/youtube/channel/videos` (30 a page) | 3 | 10 | 30 |
+| **Normal run** (one YouTube channel, 90 videos) | | | **30** |
 
 Other platforms, for about the same number of posts:
 
@@ -31,6 +31,7 @@ Other platforms, for about the same number of posts:
 | --- | --- | --- | --- |
 | `/tiktok/profile/videos` (15 a page) | 4 | 10 | 40 |
 | `/instagram/reels` (12 a page) | 5 | 10 | 50 |
+| `/instagram/posts` (12 a page, the captions of the reels) | 5 | 10 | 50 |
 | `/bluesky/posts` (50 a page) | 2 | 10 | 20 |
 | `/threads/posts` (15 to 25 posts, no next page) | 1 | 10 | 10 |
 
@@ -63,32 +64,32 @@ Before the first paid call:
    | Threads | `data.posts[].like_count` | `data.posts[].url` | `data.posts[].created_at` | none |
 
    YouTube Shorts are a separate list (`tab='shorts'`, no dates): score them apart, as their views are on another scale.
+   "1y ago" covers a whole year, too coarse for "this year": name the span you read instead.
 2. **Clean the list.** Turn "1.2K", "56M" and "2,227 views" into numbers. Drop Bluesky reposts
    (`data.posts[].is_repost`), replies (`data.posts[].reply_to` is not null on Bluesky, `data.posts[].is_reply` on
-   Threads), and posts whose count is null (hidden by the account). Remember how many. Replies and reposts fill part of a
-   Bluesky page: if few own posts are left, offer another page (10 credits). Keep pinned reels (`data.reels[].pinned`) out of
-   the median, but list them with their score, marked "pinned". TikTok has no such mark: treat videos at the top that
-   are older than the ones below them the same way.
-3. **Score.** Median = the middle value of all posts left, not pinned, at least 7 days old (undated posts count too).
-   Score = post / median. **Outlier = score of 3 or more.** A post younger than 7 days can be an outlier, marked "still
-   growing". Fewer than 10 posts in the median: no scores, only the list. No outlier: say so and show the top 3. YouTube
-   counts are rounded, so give one decimal.
-4. **Look for what they share**: subject, title form, length, format. TikTok text is in `data.videos[].description`,
-   YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Name a pattern only when at least 3
-   outliers have it, and say how many of the other posts have it too: a habit of the whole account explains nothing.
-5. **Optional, 10 credits each, ask first**: the opening words of the top outliers, with
-   `scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`. Reels
-   come without a caption:
-   `scripts/call.sh /instagram/posts username='HANDLE'` has `data.posts[].caption`, matched by `data.posts[].shortcode`.
-   An older reel can be several pages on (send `data.next_cursor` as `cursor`, 10 credits each), and some captions are
-   not available at all.
+   Threads), and posts whose count is null. Remember how many. If few own posts are left on Bluesky, offer another page
+   (10 credits). Keep pinned reels (`data.reels[].pinned`) out of the median, but list them with their score, marked
+   "pinned". TikTok has no such mark: treat videos at the top that are older than the ones below them the same way.
+3. **Score.** Median = the middle value of all posts left, not pinned, at least 7 days old. Score = post / median, with
+   one decimal. **Outlier = score of 3 or more.** A younger post can be one too, marked "still growing". Posts without a
+   date, such as reels, all count and get no such mark. Fewer than 10 posts in the median: no scores, only the list.
+   **Fewer than 3 outliers**: also list the posts at 2 or more, as "well above usual". None there: show the top 3.
+   Compare the medians of the newer and the older half too. If they differ by a quarter or more, say so: then a score
+   partly shows that the whole account grew or shrank.
+4. **Look for what the listed posts share**: subject, title form, length, format. TikTok text is in
+   `data.videos[].description`, YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Reels need
+   `scripts/call.sh /instagram/posts username='HANDLE'`: `data.posts[].caption`, matched by `data.posts[].shortcode`,
+   next page as for reels. Say how many captions were missing. Name a pattern only when at least 3 listed posts have it,
+   and say how many of the other posts have it too: a habit of the whole account explains nothing.
+5. **Optional, 10 credits each, ask first**: the opening words of the top posts, with
+   `scripts/call.sh /youtube/transcript url='VIDEO_LINK'` or `scripts/call.sh /tiktok/transcript url='VIDEO_LINK'`.
 
 ## Report
 
 - One line: account, posts read, dropped (why) and pinned, dates covered, median.
 - Table, highest score first: Score | Post (linked title or first words) | Views or likes | Date | Length or format.
-- "What they share": 2 to 4 patterns as "5 of 7 outliers, 9 of 71 other posts".
-- "Worth trying": 3 ideas, each tied to one outlier by its link.
+- "What they share": 2 to 4 patterns as "5 of the 7 listed, 9 of the 71 other posts".
+- "Worth trying": 3 ideas, each tied to one listed post by its link.
 
 ## Rules for every run
 
@@ -114,6 +115,6 @@ the posts you have and say how many that is. Views show reach, not sales or qual
 
 ## Example prompts
 
-- "Which videos of @mkbhd did far better than usual this year?"
+- "Which videos of @mkbhd did far better than usual?"
 - "Find the breakout TikToks of @duolingo and tell me what they have in common."
 - "Which of our last 60 reels beat our normal numbers?"

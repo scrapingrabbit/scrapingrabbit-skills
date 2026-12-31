@@ -25,9 +25,9 @@ Shows what goes wrong for an app's users and what they ask for, from the low rat
 | `/apple/search` | 1 | 10 | 10 |
 | `/google/play/search` | 1 | 20 | 20 |
 | `/google/play/app` | 1 | 20 | 20 |
-| `/google/play/reviews` (1, 2 and 3 stars, 100 each) | 3 | 10 | 30 |
+| `/google/play/reviews` (1, 2 and 3 stars, 150 each) | 3 | 10 | 30 |
 | `/apple/reviews` (10 a page) | 8 | 10 | 80 |
-| **Normal run** (one app, up to 380 reviews) | | | **160** |
+| **Normal run** (one app, up to 530 reviews) | | | **160** |
 
 Only Google Play: 70. Two apps: 320, so ask.
 
@@ -53,7 +53,7 @@ Only Google Play: 70. Two apps: 320, so ask.
 3. **Read the reviews.**
 
    ```bash
-   scripts/call.sh /google/play/reviews app_id='APP_ID' rating='1' num='100' sort='newest' country='us' language='en'
+   scripts/call.sh /google/play/reviews app_id='APP_ID' rating='1' num='150' sort='newest' country='us' language='en'
    scripts/call.sh /apple/reviews product_id='APPLE_ID' sort='mostcritical' page='0' country='us'
    ```
 
