@@ -32,6 +32,8 @@ What stands out: at Death Wish, 34 of the 39 reduced products are apparel and ac
 
 Another one: [a content brief for "how to descale an espresso machine"](examples/serp-content-brief.md), from the five articles among Google's seven results on 31 December 2026.
 
+And one from videos: [what company channels say about being found in AI answers](examples/transcript-research.md), from seven YouTube videos, with links to the second.
+
 ## Install
 
 Pick from a list:
