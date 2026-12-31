@@ -1,0 +1,3 @@
+/account/credits
+/google/maps
+/google/maps/reviews
