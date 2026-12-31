@@ -69,8 +69,8 @@ Other platforms, for about the same number of posts:
 3. **Score.** Median = the middle value of all posts left, not pinned, at least 7 days old. Score = post / median, with
    one decimal. **Outlier = score of 3 or more.** A younger post can be one too, marked "still growing". Posts without a
    date, such as reels, all count and get no such mark. Fewer than 10 posts in the median: no scores, only the list.
-   **Fewer than 3 outliers**: also list the posts at 2 or more, as "well above usual". Nothing listed: show the top 3, as "not far above usual".
-   **A median below 10**, common for saves of pins: a post with a count below 20 goes in neither group, as 9 against 3 can be chance. Median 0: no scores, only the posts with 20 or more.
+   **Fewer than 3 outliers**: also list the posts at 2 or more, as "well above usual". Nothing listed: show the top 3, as "not clearly above usual".
+   **A median below 10**, common for saves of pins: a post with a count below 20 goes in neither group, as 9 against 3 can be chance. Median 0: no scores, only the posts with 20 or more, as outliers.
    **A median of 10 or more**: compare the medians of the newer and the older half too. If they differ by a quarter or more, say so: then a score partly shows that the account grew or shrank, or, for pins, that older ones had more time.
 4. **Look for what the listed posts share**: subject, title form, length, format. TikTok text is in
    `data.videos[].description`, that of pins in `data.pins[].title` and `data.pins[].description` (format: `data.pins[].is_video`), YouTube titles in `data.videos[].title` and lengths in `data.videos[].length`. Reels need
@@ -83,7 +83,7 @@ Other platforms, for about the same number of posts:
 
 - One line: account, posts read, dropped (why) and pinned, dates covered, median.
 - Table, highest score first: Score | Post (linked title or first words) | Views, likes or saves | Date | Length or format.
-- "What they share": 2 to 4 patterns as "5 of the 7 listed, 9 of the 71 other posts".
+- "What they share": up to 4 patterns, none from a top 3 "not clearly above usual", as "5 of the 7 listed, 9 of the 71 other posts".
 - "Worth trying": up to 3 ideas, each tied to one outlier or post "well above usual" by its link.
 
 {{RULES}}
