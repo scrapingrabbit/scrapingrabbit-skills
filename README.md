@@ -75,17 +75,21 @@ Or copy a folder from `skills/` into your agent's skills folder (for Claude Code
 
 ## The API key
 
-If there is no key yet, the agent asks once, and with your go-ahead it emails you a 6-digit code, exchanges it for a key and saves the key to `~/.config/scrapingrabbit/api_key` (mode 600) without printing it. All skills here share that key. You can also create a key at [scrapingrabbit.com/login](https://scrapingrabbit.com/login) and export it instead:
+If there is no key yet, the agent gives you one command to run in your own terminal, with the real path:
 
 ```bash
-export SCRAPINGRABBIT_API_KEY=sr_live_your_key
+bash /path/to/the/skill/scripts/setup.sh
 ```
+
+It takes a key you already have, or creates a free account: in the terminal you type your email address and then the 6-digit code you get by email. It checks the key and saves it to `~/.config/scrapingrabbit/api_key` (mode 600). Your email address, the code and the key never go through the chat. All skills here share that key.
+
+On a machine without a terminal, such as a cloud agent, create a key at [scrapingrabbit.com/dashboard/keys](https://scrapingrabbit.com/dashboard/keys) and set it as `SCRAPINGRABBIT_API_KEY` in the settings of that environment. This variable is used before the saved key.
 
 ## What is in a skill folder
 
 - `SKILL.md`: when to use the skill, what it costs, the steps and the form of the report.
 - `scripts/call.sh`: one GET to the API. It only allows the paths in `endpoints.txt` (in a workflow, the few it needs), reads the key from `SCRAPINGRABBIT_API_KEY` or the saved key file, and passes it to curl on stdin, so it never shows in the process list. The host is fixed, redirects are not followed and `~/.curlrc` is ignored.
-- `scripts/request_code.sh` and `scripts/save_key.sh`: first-time setup by email code (POST /v1/signup and /v1/signup/verify), with the same rules. In a workflow, `references/setup.md` has the steps.
+- `scripts/setup.sh`: first-time setup, run by you in a terminal. Your email address and the code go to POST /v1/signup and /v1/signup/verify, with the same rules. It writes the key file. Without a terminal it stops. In a workflow, `references/setup.md` has the steps.
 
 Prefer a tool server? There is also an [MCP server](https://github.com/scrapingrabbit/scrapingrabbit-mcp) and clients for [Python](https://github.com/scrapingrabbit/scrapingrabbit-python) and [Node.js](https://github.com/scrapingrabbit/scrapingrabbit-node).
 

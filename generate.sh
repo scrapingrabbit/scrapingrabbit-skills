@@ -39,6 +39,7 @@ for template in "$root"/workflows/[a-z]*.md; do
   mkdir -p "$skill/scripts" "$skill/references"
   fill "$template" SETUP "$root/workflows/_setup.md" > "$work/half.md"
   fill "$work/half.md" RULES "$root/workflows/_rules.md" > "$skill/SKILL.md"
+  rm -f "$skill"/scripts/*.sh  # also the copy of a script that is gone from the source
   cp -p "$main"/scripts/*.sh "$skill/scripts/"
   sed -n '/^## Setup$/,/^## Make a call$/p' "$root/SKILL.template.md" | sed -e '$d' > "$skill/references/setup.md"
   grep -oE 'call\.sh /[a-z0-9/_-]+' "$skill/SKILL.md" | cut -d' ' -f2 | LC_ALL=C sort -u > "$skill/scripts/endpoints.txt"

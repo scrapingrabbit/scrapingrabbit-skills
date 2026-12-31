@@ -6,14 +6,15 @@ path="${1:-}"
 shift || true
 here="$(cd "$(dirname "$0")" && pwd)"
 
-# The key: the SCRAPINGRABBIT_API_KEY variable first, then the file save_key.sh writes.
+# The key: the SCRAPINGRABBIT_API_KEY variable first, then the file setup.sh writes.
 key="${SCRAPINGRABBIT_API_KEY:-}"
 key_file="$HOME/.config/scrapingrabbit/api_key"
 if [ -z "$key" ] && [ -r "$key_file" ]; then
   key="$(tr -d '[:space:]' < "$key_file")"
 fi
 if [ -z "$key" ]; then
-  echo "No API key yet. Ask the user first, then follow 'Setup' in SKILL.md. Send no email address before the user has said yes." >&2
+  echo "No API key yet. The user sets one up by running this in their own terminal (never ask for an email address, a code or a key in the chat):" >&2
+  printf '  bash %q\n' "$here/setup.sh" >&2
   exit 2
 fi
 # The key becomes a header line, so anything but these characters (a line break, for example) could add headers.
