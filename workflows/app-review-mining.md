@@ -55,34 +55,33 @@ Only Google Play: 70. Two apps: 320, so ask.
    ```bash
    scripts/call.sh /google/play/reviews app_id='APP_ID' rating='1' num='100' sort='newest' country='us' language='en'
    scripts/call.sh /apple/reviews product_id='APPLE_ID' sort='mostcritical' page='0' country='us'
-   scripts/call.sh /apple/reviews product_id='APPLE_ID' sort='mostrecent' page='0' country='us'
    ```
 
-   Google Play: once each for `rating` 1, 2 and 3. App Store: pages 0 to 4 of mostcritical, pages 0 to 2 of mostrecent;
-   stop when `data.has_more` is false. More from Google Play: send `data.next_page_token` as `page_token`.
+   Google Play: once each for `rating` 1, 2 and 3. App Store: pages 0 to 7, until `data.has_more` is false. These are
+   mostly 1-star reviews, newest first; the order mostrecent repeats them, so do not add it. More from Google Play: send
+   `data.next_page_token` as `page_token`.
 
    | Store | Text | Stars | Date | Extra |
    | --- | --- | --- | --- | --- |
    | Google Play | `data.reviews[].text` | `data.reviews[].rating` | `data.reviews[].date` | `data.reviews[].app_version`, `data.reviews[].likes`, `data.reviews[].developer_reply`, `data.reviews[].link` |
    | App Store | `data.reviews[].attributes.title`, `data.reviews[].attributes.review` | `data.reviews[].attributes.rating` | `data.reviews[].attributes.date` | none |
 
-4. **Clean**: drop repeats by `data.reviews[].id` (the App Store orders overlap) and reviews without a reason. Count
-   both.
-5. **Label.** Each review gets one main complaint and, if there is one, a wish ("add an export"). Put them into themes
-   in plain words. Wishes count from every star rating, complaints from 1 to 3 stars.
+4. **Clean**: drop repeats by `data.reviews[].id` and reviews without a reason. Count both.
+5. **Label.** Each review gets one main complaint, the first one it names, and, if there is one, a wish ("add an
+   export"). Put them into themes in plain words. What fits no theme is "Other", with its count.
 6. **Count.** A theme needs at least 3 reviews. Count each store by itself, with its own share: reviews in the theme / 1
-   to 3 star reviews with a reason in that store. A theme in only one store points to that version of the app. For
-   crashes and bugs, name the Google Play versions they mention most.
+   to 3 star reviews with a reason in that store. For crashes and bugs, name the Google Play versions they mention most.
 
 ## Report
 
-- One line: app, country, rating and number of ratings per store, reviews read, dropped, first and last date per store.
-- Complaints: Theme | Google Play (reviews, share) | App Store (reviews, share) | Last seen | Quote | Link.
+- One line: app, country, rating and number of ratings per store, reviews read and dropped.
+- Per store and star level: reviews read, first and last date. Say that the levels are not weighted as they occur.
+- Complaints, "Other" last: Theme | Google Play (reviews, share) | App Store (reviews, share) | Last seen | Quote | Link.
 - Wishes: Feature asked for | Reviews | Quote | Link.
 - "First things to fix" (own app) or "Where to be better" (competitor): 3 points, each naming its theme.
 
 Google Play reviews have their own link. App Store reviews do not: link the app page and give the review's title and
-date.
+date. Leave out a title or quote that holds a person's name.
 
 {{RULES}}
 
