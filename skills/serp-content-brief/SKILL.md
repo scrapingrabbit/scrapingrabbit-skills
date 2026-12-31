@@ -45,7 +45,7 @@ Before the first paid call:
    ```
 
    Results: `data.organic_results[].position`, `data.organic_results[].title`, `data.organic_results[].domain` and
-   `data.organic_results[].date`. Questions people ask: `data.related_questions[]`, and `data.suggestions[].value` where
+   `data.organic_results[].date`; when `domain` is null, `data.organic_results[].source` has the name. Questions people ask: `data.related_questions[]`, and `data.suggestions[].value` where
    `data.suggestions[].type` is QUERY. Suggestions show wording, not volume. They come from Google's US side: skip that
    call for another country or language.
 2. **Note the kind of each result** from title and domain: article, list, product or category page, tool, forum, video.

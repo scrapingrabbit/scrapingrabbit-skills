@@ -110,7 +110,8 @@ date.
 ## When data is missing
 
 - Fewer than 30 reviews with a reason: list them, without shares. App in one store only: say so and use that one.
-- You read low ratings on purpose: write "of the low-rated reviews read", never "of users". Step 2 shows their share.
+- You read low ratings on purpose: write "of the low-rated reviews read", never "of users". Step 2 shows their share on
+  Google Play; the App Store gives only the average.
 
 ## Example prompts
 

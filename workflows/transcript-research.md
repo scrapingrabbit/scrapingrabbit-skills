@@ -46,7 +46,7 @@ Videos the user links cost 20 each, because title and channel need a second call
 
    ```bash
    scripts/call.sh /youtube/transcript url='VIDEO_LINK' language='en'
-   scripts/call.sh /youtube/video url='VIDEO_LINK'         # only for links from the user
+   scripts/call.sh /youtube/video url='VIDEO_LINK'         # only for links from the user, after the transcript came
    scripts/call.sh /tiktok/transcript url='TIKTOK_LINK'    # only for links from the user
    ```
 

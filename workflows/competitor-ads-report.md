@@ -78,8 +78,8 @@ competitor, and its library only has ads shown in Europe, Turkey and Brazil, not
   read (days, linked).
 - Table of the 10 strongest messages, long runners first: Competitor | Hook (quoted) | Offer | Call to action | Days |
   Ads | Link.
-- "Not seen in the N ads whose words were read (Google not included)": angles from step 5 that none of them uses, or
-  only one, and that fit the user's product. Always with the N: other ads may use them.
+- "Not seen in the N ads whose words were read (Google not included)": angles from step 5 that none of them uses and
+  that fit the user's product. Always with the N: other ads may use them. An angle only one uses: name that competitor.
 - "Worth testing": 3 ad ideas, each naming the ad or the gap it comes from.
 
 {{RULES}}
