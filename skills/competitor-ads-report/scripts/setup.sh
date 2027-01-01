@@ -27,7 +27,7 @@ fi
 say() { printf '%s\n' "$*" > /dev/tty; }
 stop() { say "$1 Nothing was saved."; exit 1; }
 clean_up() {
-  stty "$terminal" < /dev/tty  # Ctrl-C at the hidden question would leave the echo off
+  stty "$terminal" < /dev/tty 2> /dev/null || true  # Ctrl-C at the hidden question would leave the echo off
   [ -z "$new_file" ] || rm -f "$new_file"
 }
 terminal="$(stty -g < /dev/tty)"

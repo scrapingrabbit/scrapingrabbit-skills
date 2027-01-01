@@ -1,6 +1,14 @@
 # ScrapingRabbit agent skills
 
-Research workflows for AI agents. Each one ends in a table or a short report with a source link for every claim, made from public web data. They work in Claude Code, Codex, Cursor and other agents that read `SKILL.md`, and fetch the data through the [ScrapingRabbit](https://scrapingrabbit.com) API.
+Research workflows for AI agents. Each one ends in a table or a short report with a source link for every claim, made from public web data. They work in Claude Code, Codex, Cursor (now Grok Build) and other agents that read `SKILL.md`, and fetch the data through the [ScrapingRabbit](https://scrapingrabbit.com) API.
+
+**Quick start in Claude Code:** install all of them, then ask in plain words.
+
+```
+/plugin install scrapingrabbit-workflows --marketplace scrapingrabbit/scrapingrabbit-skills
+```
+
+"What do people complain about most in the Notion app?" gave [this report](examples/app-review-mining.md). [Other assistants](#install).
 
 | Skill | Question it answers | You get | Credits for a normal run |
 | --- | --- | --- | --- |
@@ -8,6 +16,8 @@ Research workflows for AI agents. Each one ends in a table or a short report wit
 | [`breakout-posts`](skills/breakout-posts/SKILL.md) | which posts of an account did far better than usual | posts far above the account's own median, and what they share (Instagram: reels, 100 credits) | 30 |
 | [`comment-insights`](skills/comment-insights/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube or TikTok comments (about 12 per Instagram post), counted, with quotes | 110 |
 | [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google and LinkedIn (TikTok on request, for Europe, Turkey and Brazil) | a table of messages and offers, the longest running of the ads read, and angles not seen in them | 120 |
+| [`google-rank-check`](skills/google-rank-check/SKILL.md) | where a site ranks on Google for up to 10 searches | position among the first 30 results, the page that ranks, who stands above it, and what moved since the last check (price: 4 searches, 100 to 300) | 200 |
+| [`google-review-analysis`](skills/google-review-analysis/SKILL.md) | what customers praise and complain about at a business and its two nearest rivals | themes from up to 100 Google Maps reviews a place, counted, with quotes, the share of low ratings and the owner's answers | 170 |
 | [`local-lead-list`](skills/local-lead-list/SKILL.md) | which businesses of one type are in a place | a CSV of up to 60 businesses with phone, website, email and rating | 75 |
 | [`serp-content-brief`](skills/serp-content-brief/SKILL.md) | what the pages that rank for a Google search cover, and what they leave open | subtopics counted over the ranking pages, open questions, an outline | 135 |
 | [`shopify-catalog-compare`](skills/shopify-catalog-compare/SKILL.md) | how Shopify stores price, discount and renew their range | the catalogues side by side, and what changed since the last run (price: three stores of up to 750 products each) | 120 |
@@ -30,13 +40,12 @@ A new account gets 1,000 free credits, no card needed. Failed calls are free. Ev
 
 What stands out: at Death Wish, 34 of the 39 reduced products are apparel and accessories. At Verve, 32 of 33 are coffees, but only in the 5 lb bag. Verve also keeps past coffees in its list, which explains the 44%; among products in stock its usual discount is 5%. [Read the whole report](examples/shopify-catalog-compare.md).
 
-Another one: [a content brief for "how to descale an espresso machine"](examples/serp-content-brief.md), from the five articles among Google's seven results on 31 December 2026.
+More example reports, all from 31 December 2026:
 
-And one from videos: [what company channels say about being found in AI answers](examples/transcript-research.md), from seven YouTube videos, with links to the second.
-
-Another one: [what people complain about in the Notion app](examples/app-review-mining.md), from 450 Google Play reviews with 1 to 3 stars, each quote with its link.
-
-Another one: [what people ask before they buy a robot vacuum](examples/comment-insights.md), from 281 comments under three TikTok videos, most asked first.
+- [What people complain about in the Notion app](examples/app-review-mining.md): 450 Google Play reviews with 1 to 3 stars, each quote with its link.
+- [What people ask before they buy a robot vacuum](examples/comment-insights.md): 281 comments under three TikTok videos, most asked first.
+- [What company channels say about being found in AI answers](examples/transcript-research.md): seven YouTube videos, with links to the second.
+- [A content brief for "how to descale an espresso machine"](examples/serp-content-brief.md): the five articles among Google's seven results.
 
 ## Install
 
@@ -67,6 +76,8 @@ Or copy a folder from `skills/` into your agent's skills folder (for Claude Code
 - **breakout-posts**: "Which videos of @mkbhd did far better than usual?"
 - **comment-insights**: "Go through the comments under the top videos on meal prep for questions I could answer in my next video."
 - **competitor-ads-report**: "What are Notion, Coda and ClickUp advertising in the US right now?"
+- **google-rank-check**: "Where does our site rank on Google in the US for these four searches?"
+- **google-review-analysis**: "What do guests dislike about our restaurant, compared with the two nearest ones? ..."
 - **local-lead-list**: "Make me a list of 50 physiotherapists in Leeds with phone and email."
 - **serp-content-brief**: "Write a content brief for 'how to descale an espresso machine' in the US."
 - **shopify-catalog-compare**: "Compare the prices and discounts of these three Shopify stores: ..."

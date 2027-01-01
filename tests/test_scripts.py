@@ -575,6 +575,11 @@ def read(*parts):
         return f.read()
 
 
+def one_line(path):
+    """The text without its line breaks, so a rule is found wherever the lines are wrapped."""
+    return " ".join(read(path).split())
+
+
 def frontmatter(text):
     """The top-level `key: value` lines. Values must be plain YAML: a ': ' or ' #' inside one would change its meaning."""
     block = re.match(r"---\n(.*?)\n---\n", text, re.S).group(1)
@@ -717,7 +722,7 @@ class SkillTextTests(unittest.TestCase):
                         total += int(credits)
                 self.assertEqual(len(normal), 1)
                 self.assertLessEqual(normal[0], 200)
-                self.assertIn(f"costs {normal[0]} credits", frontmatter(text)["description"])
+                self.assertRegex(frontmatter(text)["description"], f"costs (about )?{normal[0]} credits")
                 self.assertRegex(read("README.md"), rf"\[`{name}`\]\(skills/{name}/SKILL\.md\).*\| {normal[0]} \|")
 
     def test_text_is_short_and_plain(self):
@@ -728,6 +733,49 @@ class SkillTextTests(unittest.TestCase):
                 self.assertNotIn("{{SETUP}}", text)
                 self.assertNotIn("='$", text, "single quotes would send the name of the variable, not its value")
                 self.assertIn("Above 200 credits, stop", text)
+
+    def test_google_rank_check_keeps_not_found_and_not_checked_apart(self):
+        text = read("workflows/google-rank-check.md")
+        for status in ("**not in the first 30**", "**not checked**"):
+            self.assertIn(status, text)
+        self.assertNotRegex(text, r"(?i)not ranked|does not rank")
+
+    def test_google_rank_check_pages_and_worst_case_match_the_api(self):
+        text = read("workflows/google-rank-check.md")
+        search = self.spec["/google/search/light"]
+        pages = search["params"]["page"]["maximum"]
+        self.assertIn(f"3 pages, about {pages * 10} results", text)
+        self.assertIn(f"4 searches cost {4 * search['credits']} to {4 * pages * search['credits']}", text)
+        self.assertIn(f"10 searches {10 * search['credits']} to {10 * pages * search['credits']}", text)
+        goto = self.spec["/google/goto"]["credits"]
+        self.assertIn(f"so {4 * (pages * search['credits'] + goto)} and {10 * (pages * search['credits'] + goto)} at most", text)
+
+    def test_google_rank_check_counts_subdomains_but_no_domain_that_only_ends_alike(self):
+        text = one_line("workflows/google-rank-check.md")
+        self.assertIn("is the user's domain or ends with a dot and that domain", text)
+        counts, site, other = re.search(r"`([a-z.]+)` counts for `([a-z.]+)`, `([a-z.]+)` does not", text).groups()
+        self.assertTrue(counts.endswith("." + site))
+        self.assertTrue(other.endswith(site) and not other.endswith("." + site), "the example must be a domain that only ends alike")
+
+    def test_google_rank_check_counts_a_repeated_result_once(self):
+        text = one_line("workflows/google-rank-check.md")
+        self.assertRegex(text, r"same result \(same `domain`, `title` and `snippet`\) comes again on a later page[^.]*, count it once\.")
+        self.assertIn("differ from your count. Use yours.", text)
+
+    def test_google_review_analysis_calls_a_change_only_with_enough_time_and_distance(self):
+        text = one_line("workflows/google-review-analysis.md")
+        self.assertIn("rating changed only when the 40 newest cover 30 days or more and their average is 0.4 or more away from the all-time one", text)
+        self.assertIn("none of at least 10 older texts in the same group does", text)
+
+    def test_google_review_analysis_reads_each_order_for_its_purpose_and_names_nobody(self):
+        text = read("workflows/google-review-analysis.md")
+        reviews = self.spec["/google/maps/reviews"]
+        orders = reviews["params"]["sort"]["enum"]
+        for order in ("newest", "relevant", "lowest"):
+            self.assertIn(order, orders)
+            self.assertRegex(text, rf"\| {order} \| .+ \| .+ \|")
+        self.assertIn("Name no reviewer and no staff", text)
+        self.assertNotIn("user.name", text)
 
 
 # Words that have the assistant ask for, or the user give, the email address of the account, the code or the key.
