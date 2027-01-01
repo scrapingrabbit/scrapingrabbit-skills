@@ -26,7 +26,7 @@ Turns a few hundred comments into a short list of what people ask, dislike and w
 | `/youtube/comments` (2 videos, 5 pages each) | 10 | 10 | 100 |
 | **Normal run** (about 200 comments) | | | **110** |
 
-TikTok is cheaper: 50 comments a call, so 200 comments take 4 calls (40 credits).
+TikTok is cheaper: 43 to 49 comments a call in our test, so 200 comments take about 5 calls (50 credits), plus 10 for a search.
 
 ## Setup
 
@@ -46,7 +46,8 @@ Before the first paid call:
    ```
 
    YouTube: `data.video_results[].title`, `data.video_results[].link`, `data.video_results[].views` (text like "312,534
-   views"). TikTok: `data.videos[].link`, `data.videos[].stats.comments` (a number, so take videos with many).
+   views"). TikTok: `data.videos[].link`, `data.videos[].stats.comments` (a number, so take videos with many), and
+   `data.videos[].is_ad`: leave out videos marked as an ad, or say so. If two videos are from one maker, say so: they share an audience.
 2. **Read the comments.**
 
    ```bash
@@ -64,22 +65,24 @@ Before the first paid call:
    Stop when there is no next page. On YouTube `data.total_comments` counts this page only, not the video. TikTok's
    `data.total` and Instagram's `data.total_comments` do count the whole post.
 3. **Clean**: drop repeats by id (`data.comments[].comment_id` on YouTube, `data.comments[].id` elsewhere), comments
-   with only emoji or a name tag, and advertising. Remember how many you dropped.
-4. **Label every comment left**, one label each: question, complaint, wish, praise, other. Then give questions,
-   complaints and wishes a theme in a few plain words. Go through all of them in batches; do not stop at the first page.
+   with no text, only emoji or a name tag, and advertising. Remember how many you dropped.
+4. **Label every comment left**, one label each: question, complaint, wish, praise, other. What it means decides, not its
+   form: "does it do stairs" and "need one for cat hair" are questions, "who buys this?!" is a complaint, "why not make it square?" a wish. Then give questions, complaints and wishes a
+   theme in a few plain words. Go through all of them in batches; do not stop at the first page.
 5. **Count.** A theme needs at least 3 different comments; single remarks go under "Said once", at most 5. Share =
-   comments in the theme / comments left after cleaning. Sort by number of comments, then by likes. The labels must add
-   up to the number of comments left.
+   comments in the theme / comments left after cleaning. Sort by number of comments, then by likes, and say so when one
+   or two comments hold most of the likes of a theme you name in the answer. The labels must add up to the number of comments left.
 
 ## Report
 
-- One line: posts read (linked), comments read, dropped, languages.
+- One line: posts read (linked, with the date if the search gave one: `data.videos[].created_at` or `data.video_results[].published_date`), comments read for each, dropped, languages.
 - Table: Theme | Type | Comments | Share | Likes | Quote | Link. At most 12 rows.
-- "Questions to answer": the real questions, each worded once, most asked first.
-- "What to do with it": 3 points that serve the user's goal, each naming the theme behind it.
+- "Questions to answer": the questions on the user's topic, each worded once, most asked first, with how many comments ask it and
+  how many of those have no reply (`data.comments[].replies` is 0; null means not known).
+- "What to do with it": up to 3 points that serve the user's goal, each naming the theme behind it.
 
 Quotes are exact and short (25 words at most), in the original language with a translation if needed, without the
-commenter's name.
+commenter's name. If the text holds a person's name or @name, take another quote.
 
 ## Rules for every run
 

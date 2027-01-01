@@ -602,7 +602,7 @@ def cost_tables(text):
 ROW_ENDPOINTS = {
     "app-review-mining": {"Google Play": "/google/play/reviews", "App Store": "/apple/reviews"},
     "breakout-posts": {"YouTube": "/youtube/channel/videos", "TikTok": "/tiktok/profile/videos", "Instagram": "/instagram/reels",
-                       "Bluesky": "/bluesky/posts", "Threads": "/threads/posts"},
+                       "Pinterest": "/pinterest/user-pins", "Bluesky": "/bluesky/posts", "Threads": "/threads/posts"},
     "comment-insights": {"YouTube": "/youtube/comments", "TikTok": "/tiktok/comments", "Instagram": "/instagram/comments"},
     "competitor-ads-report": {"Meta": "/facebook/ad-library/search", "Google": "/google/ads-transparency/ads",
                               "LinkedIn": "/linkedin/ad-library/search", "TikTok": "/tiktok/ads/search"},
@@ -642,6 +642,14 @@ class SkillTextTests(unittest.TestCase):
                 for script in ("call.sh", "setup.sh"):
                     self.assertEqual(read("skills", name, "scripts", script), read("skills", "scrapingrabbit", "scripts", script))
                     self.assertTrue(os.access(os.path.join(SKILLS, name, "scripts", script), os.X_OK))
+
+    def test_breakout_posts_reads_saves_of_pins_and_does_not_call_chance_a_success(self):
+        text = read("skills", "breakout-posts", "SKILL.md")
+        self.assertRegex(text, r"\| Pinterest \| `data\.pins\[\]\.saves` \|")
+        self.assertIn("`/pinterest/user-pins` (25 a page)", text)
+        self.assertRegex(text, r"\*\*A median below 10\*\*[^\n]*a count below 20 goes in neither group")
+        self.assertIn("Median 0: no scores", text)
+        self.assertIn("A short page is\n   not the last one", text)
 
     def test_every_path_exists_and_is_allowed(self):
         self.assertEqual(read("skills", "scrapingrabbit", "scripts", "endpoints.txt").split(), sorted(self.spec))

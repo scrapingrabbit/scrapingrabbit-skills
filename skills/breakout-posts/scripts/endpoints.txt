@@ -2,6 +2,7 @@
 /bluesky/posts
 /instagram/posts
 /instagram/reels
+/pinterest/user-pins
 /threads/posts
 /tiktok/profile/videos
 /tiktok/transcript

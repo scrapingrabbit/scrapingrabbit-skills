@@ -13,7 +13,7 @@ Research workflows for AI agents. Each one ends in a table or a short report wit
 | Skill | Question it answers | You get | Credits for a normal run |
 | --- | --- | --- | --- |
 | [`app-review-mining`](skills/app-review-mining/SKILL.md) | what users dislike or miss in an app | complaints and wishes from up to 530 store reviews, counted, with quotes and versions | 160 |
-| [`breakout-posts`](skills/breakout-posts/SKILL.md) | which posts of an account did far better than usual | posts far above the account's own median, and what they share (Instagram: reels, 100 credits) | 30 |
+| [`breakout-posts`](skills/breakout-posts/SKILL.md) | which posts of an account did far better than usual | posts far above the account's own median, and what they share (Instagram: reels, 100 credits; Pinterest: saves of pins, 40 credits) | 30 |
 | [`comment-insights`](skills/comment-insights/SKILL.md) | what viewers ask, dislike or want | themes from about 200 YouTube or TikTok comments (about 12 per Instagram post), counted, with quotes | 110 |
 | [`competitor-ads-report`](skills/competitor-ads-report/SKILL.md) | what up to three competitors advertise on Facebook, Instagram, Google and LinkedIn (TikTok on request, for Europe, Turkey and Brazil) | a table of messages and offers, the longest running of the ads read, and angles not seen in them | 120 |
 | [`google-rank-check`](skills/google-rank-check/SKILL.md) | where a site ranks on Google for up to 10 searches | position among the first 30 results, the page that ranks, who stands above it, and what moved since the last check (price: 4 searches, 100 to 300) | 200 |
