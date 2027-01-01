@@ -97,9 +97,17 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/bilibili/popular` | Bilibili Popular Videos API | `page` (optional) | 10 |
 | `/bilibili/search` | Bilibili Video Search API | `query`, `page` (optional) | 10 |
 | `/bilibili/video` | Bilibili Video API | `video` | 10 |
+| `/bluesky/feed/posts` | Bluesky Custom Feed API | `url`, `cursor` (optional) | 10 |
+| `/bluesky/feeds/popular` | Bluesky Popular Feeds API | `cursor` (optional) | 10 |
 | `/bluesky/post` | Bluesky Post API | `url` | 10 |
+| `/bluesky/post/likes` | Bluesky Likes API | `url`, `cursor` (optional) | 10 |
+| `/bluesky/post/quotes` | Bluesky Quote Posts API | `url`, `cursor` (optional) | 10 |
+| `/bluesky/post/reposts` | Bluesky Reposts API | `url`, `cursor` (optional) | 10 |
 | `/bluesky/posts` | Bluesky Posts API | `handle`, `cursor` (optional) | 10 |
 | `/bluesky/profile` | Bluesky Profile API | `handle` | 10 |
+| `/bluesky/search` | Bluesky Search API | `query`, `sort` (optional), `cursor` (optional) | 10 |
+| `/bluesky/search/users` | Bluesky User Search API | `query`, `cursor` (optional) | 10 |
+| `/bluesky/trending` | Bluesky Trending Topics API |  | 10 |
 | `/cosmos/collection` | Cosmos Collection API | `url` | 10 |
 | `/cosmos/collection-posts` | Cosmos Collection Posts API | `url`, `cursor` (optional) | 10 |
 | `/cosmos/post` | Cosmos Post API | `url` | 10 |
@@ -126,11 +134,11 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/github/contributions` | GitHub Contributions API | `username` | 10 |
 | `/github/trending` | GitHub Trending Repositories API | `language` (optional), `since` (optional) | 10 |
 | `/github/trending/developers` | GitHub Trending Developers API | `language` (optional), `since` (optional) | 10 |
-| `/google/ads-transparency/ad` | Google Ads Transparency Ad API | `advertiser_id`, `creative_id` | 10 |
-| `/google/ads-transparency/ads` | Google Ads Transparency Ads API | `advertiser_id` or `domain` (send at least one), `region` (optional), `format` (optional), `page_token` (optional) | 10 |
+| `/google/ads-transparency/ad` | Google Ads Transparency Ad API | `advertiser_id`, `creative_id`, `text` (optional) | 10 |
+| `/google/ads-transparency/ads` | Google Ads Transparency Ads API | `advertiser_id` or `domain` (send at least one), `region` (optional), `format` (optional), `platform` (optional), `start_date` (optional), `end_date` (optional), `text` (optional), `page_token` (optional) | 10 |
 | `/google/ads-transparency/advertisers` | Google Ads Transparency Advertisers API | `query` | 10 |
 | `/google/ai-overview` | Google AI Overview API | `query`, `country` (optional), `language` (optional) | 25 |
-| `/google/autocomplete` | Google Autocomplete API | `query` | 10 |
+| `/google/autocomplete` | Google Autocomplete API | `query`, `country` (optional), `language` (optional) | 10 |
 | `/google/books` | Google Books Search API | `query`, `page` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/finance` | Google Finance API | `ticker`, `language` (optional) | 20 |
 | `/google/flights` | Google Flights API | `departure_id`, `arrival_id`, `outbound_date`, `return_date` (optional), `adults` (optional), `children` (optional), `infants_in_seat` (optional), `infants_on_lap` (optional), `travel_class` (optional), `stops` (optional), `currency` (optional), `country` (optional), `language` (optional) | 20 |
@@ -138,12 +146,12 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/google/goto` | Google Link Resolver API | `url` | 10 |
 | `/google/hotels` | Google Hotels API | `query`, `check_in_date`, `check_out_date`, `adults` (optional), `children_ages` (optional), `currency` (optional), `sort` (optional), `min_rating` (optional), `hotel_class` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 20 |
 | `/google/images` | Google Images API | `query`, `country` (optional), `language` (optional) | 25 |
-| `/google/maps` | Google Maps Search API | `query`, `page` (optional) | 10 |
+| `/google/maps` | Google Maps Search API | `query`, `page` (optional), `ll` (optional), `country` (optional), `language` (optional) | 10 |
 | `/google/maps/leads` | Google Maps Leads API | `query`, `num` (optional), `contact_pages` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/maps/photos` | Google Maps Photos API | `data_id` or `url` (send exactly one), `next_page_token` (optional), `language` (optional) | 10 |
 | `/google/maps/place` | Google Maps Place API | `query` or `data_id` or `url` (send exactly one), `country` (optional), `language` (optional) | 10 |
 | `/google/maps/reviews` | Google Maps Reviews API | `data_id` or `url` (send exactly one), `sort` (optional), `next_page_token` (optional), `country` (optional), `language` (optional) | 10 |
-| `/google/news` | Google News API | `query` | 10 |
+| `/google/news` | Google News API | `query`, `country` (optional), `language` (optional) | 10 |
 | `/google/patents` | Google Patents Search API | `query`, `page` (optional), `num` (optional), `sort` (optional), `before` (optional), `after` (optional), `inventor` (optional), `assignee` (optional), `country` (optional), `language` (optional), `status` (optional), `type` (optional), `litigation` (optional), `clustered` (optional), `dups` (optional), `scholar` (optional) | 10 |
 | `/google/patents/details` | Google Patent Details API | `patent_id`, `language` (optional) | 10 |
 | `/google/play/app` | Google Play App API | `app_id`, `country` (optional), `language` (optional) | 20 |
@@ -154,7 +162,7 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/google/search` | Google Search API | `query`, `page` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/search/light` | Google Search Light API | `query`, `page` (optional), `country` (optional), `language` (optional) | 25 |
 | `/google/shorts` | Google Short Videos API | `query`, `country` (optional), `language` (optional) | 25 |
-| `/google/trends` | Google Trends API | `query` | 10 |
+| `/google/trends` | Google Trends API | `query`, `data_type` (optional), `date` (optional), `geo` (optional), `region` (optional), `gprop` (optional), `cat` (optional), `tz` (optional), `language` (optional) | 10 |
 | `/google/trends/autocomplete` | Google Trends Autocomplete API | `query`, `language` (optional) | 10 |
 | `/homedepot/product` | Home Depot Product API | `id` or `url` (send exactly one) | 10 |
 | `/homedepot/search` | Home Depot Search API | `query`, `page` (optional) | 10 |
@@ -218,7 +226,7 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/seo/website-traffic` | Website Traffic API | `domain` | 10 |
 | `/shopify/collections` | Shopify Store Collections API | `store`, `page` (optional) | 10 |
 | `/shopify/product` | Shopify Product API | `store` (optional), `handle` (optional), `url` (optional) | 10 |
-| `/shopify/products` | Shopify Store Products API | `store`, `page` (optional), `limit` (optional) | 10 |
+| `/shopify/products` | Shopify Store Products API | `store`, `collection` (optional), `page` (optional), `limit` (optional) | 10 |
 | `/shopify/store` | Shopify Store Details API | `store` | 10 |
 | `/shopify/store/report` | Shopify Store Report API | `store` | 20 |
 | `/similarweb/similar-sites` | Similar Sites API | `domain` | 10 |
@@ -245,6 +253,9 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/threads/posts` | Threads Posts API | `username` | 10 |
 | `/threads/profile` | Threads Profile API | `username` | 10 |
 | `/threads/search` | Threads Search API | `query` | 10 |
+| `/threads/tag` | Threads Hashtag API | `tag` | 10 |
+| `/threads/user/media` | Threads Media API | `username` | 10 |
+| `/threads/user/replies` | Threads User Replies API | `username` | 10 |
 | `/tiktok/ads/advertisers` | TikTok Ad Library Advertisers API | `query`, `region` (optional) | 10 |
 | `/tiktok/ads/search` | TikTok Ad Library Search API | `query` (optional), `region` (optional), `days` (optional), `cursor` (optional) | 10 |
 | `/tiktok/collections` | TikTok Collections API | `username`, `cursor` (optional) | 10 |
@@ -265,9 +276,13 @@ The answer is JSON: `{"success": true, "data": ...}` or
 | `/truthsocial/post` | Truth Social Post API | `url` | 10 |
 | `/truthsocial/posts` | Truth Social Posts API | `username`, `max_id` (optional), `include_replies` (optional) | 10 |
 | `/truthsocial/profile` | Truth Social Profile API | `username` | 10 |
+| `/twitch/categories` | Twitch Top Categories API | `limit` (optional) | 10 |
+| `/twitch/category` | Twitch Category Streams API | `category`, `limit` (optional) | 10 |
 | `/twitch/channel` | Twitch Channel API | `username` | 10 |
 | `/twitch/clip` | Twitch Clip API | `url` | 10 |
+| `/twitch/clips` | Twitch Top Clips API | `username`, `period` (optional), `limit` (optional) | 10 |
 | `/twitch/schedule` | Twitch Schedule API | `username` | 10 |
+| `/twitch/video` | Twitch VOD API | `url` | 10 |
 | `/twitch/videos` | Twitch Videos API | `username`, `limit` (optional) | 10 |
 | `/twitter/profile` | X (Twitter) Profile API | `username` or `url` (send exactly one) | 10 |
 | `/twitter/transcript` | X Video Transcript API | `url` | 10 |

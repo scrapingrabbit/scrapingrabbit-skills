@@ -88,7 +88,7 @@ in a review and anywhere in an owner's answer. Turn `<br>` into a space. Link th
 
 ## When data is missing
 
-- Fewer than 50 reviews in all: read them all with `newest`, count in reviews, never in percent.
+- Fewer than 100 reviews in all: read all with `newest` as one group, the others repeat them. Under 50: no percent.
 - The first page is empty: no reviews, or the wrong entry (a town, a building). Look again in step 1.
 - Reviews are the view of people who write reviews. Write "of the reviews read", never "of all customers". A charge
   against a person is what one reviewer says, not a fact: name the theme, such as "unfriendly staff", and no more.
