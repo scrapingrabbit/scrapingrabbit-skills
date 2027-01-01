@@ -1,0 +1,11 @@
+{
+  "name": "scrapingrabbit-workflows",
+  "displayName": "ScrapingRabbit workflows",
+  "description": "Market research workflows for Claude: competitor ads, app reviews, comments, transcripts, local lead lists, breakout posts, Google content briefs, Shopify catalogs, a site's positions on Google, and Google reviews of local businesses. Each one ends in a table or a short report with a link for every claim, and says what it costs before it starts.",
+  "author": { "name": "ScrapingRabbit", "url": "https://scrapingrabbit.com" },
+  "homepage": "https://scrapingrabbit.com/integrations/agent-skills",
+  "repository": "https://github.com/scrapingrabbit/scrapingrabbit-skills",
+  "license": "MIT",
+  "keywords": ["market-research", "competitor-analysis", "app-reviews", "ad-library", "lead-generation", "youtube-transcript", "seo", "shopify"],
+  "skills": "./skills"
+}
